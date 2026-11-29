@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Calm — Minimalist Digital Planners, Puzzle Books &amp; Cozy Stickers</title>
+<meta name="description" content="Studio Calm is an independent design studio making minimalist digital planners, large-print puzzle books and cozy stickers for slower, calmer days.">
+<meta name="theme-color" content="#FAF8F5">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Studio Calm">
+<meta property="og:title" content="Studio Calm — Calm, made simple.">
+<meta property="og:description" content="Minimalist digital planners, large-print puzzle books and cozy stickers. Digital downloads, delivered instantly, worldwide.">
+<meta property="og:image" content="avatar.png">
+<meta name="twitter:card" content="summary">
+
+<!-- PINTEREST_CLAIM_META -->
+<!-- Pinterest domain claim: paste the single line Meta gives you right above this comment, e.g.
+     <meta name="p:domain_verify" content="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" /> -->
+
+<link rel="icon" type="image/png" href="avatar.png">
+
+<style>
+  :root{
+    --cream:#FAF8F5;
+    --cream-deep:#F2EEE7;
+    --paper:#FFFFFF;
+    --navy:#1E293B;
+    --navy-soft:#334155;
+    --sage:#64748B;
+    --sage-light:#94A3A0;
+    --line:rgba(30,41,59,.10);
+    --shadow:0 1px 2px rgba(30,41,59,.04), 0 12px 32px -18px rgba(30,41,59,.28);
+    --radius:22px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--navy);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(900px 520px at 82% -10%, rgba(148,163,160,.16), transparent 70%),
+      radial-gradient(700px 460px at -10% 12%, rgba(100,116,139,.10), transparent 70%);
+  }
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  .wrap{width:min(1120px, calc(100% - 44px));margin-inline:auto;position:relative;z-index:1}
+
+  /* ---------- header ---------- */
+  .site-header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(250,248,245,.82);
+    backdrop-filter:saturate(140%) blur(14px);
+    -webkit-backdrop-filter:saturate(140%) blur(14px);
+    border-bottom:1px solid transparent;
+    transition:border-color .25s ease, background .25s ease;
+  }
+  .site-header.is-stuck{border-color:var(--line);background:rgba(250,248,245,.94)}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:74px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;letter-spacing:-.01em}
+  .brand img{width:40px;height:40px;border-radius:50%}
+  .brand-name{font-family:var(--serif);font-size:1.22rem;letter-spacing:.01em}
+  .brand-name span{color:var(--sage)}
+  .nav{display:flex;align-items:center;gap:26px}
+  .nav a{
+    text-decoration:none;font-size:.9rem;color:var(--navy-soft);
+    padding:6px 0;border-bottom:1px solid transparent;transition:border-color .2s,color .2s;
+  }
+  .nav a:hover{color:var(--navy);border-color:var(--sage)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.88rem;font-weight:600;letter-spacing:.01em;
+    text-decoration:none;border-radius:999px;padding:12px 22px;
+    border:1px solid transparent;transition:transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+    white-space:nowrap;
+  }
+  .btn--primary{background:var(--navy);color:var(--cream);box-shadow:0 10px 22px -14px rgba(30,41,59,.7)}
+  .btn--primary:hover{transform:translateY(-2px);background:#16202f}
+  .btn--ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+  .btn--ghost:hover{transform:translateY(-2px);border-color:var(--sage);color:var(--navy)}
+  .btn--small{padding:9px 16px;font-size:.82rem}
+
+  /* ---------- hero ---------- */
+  .hero{padding:96px 0 76px;position:relative}
+  .hero-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--sage);margin:0 0 22px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--sage);display:inline-block}
+  h1{
+    font-family:var(--serif);font-weight:400;
+    font-size:clamp(2.7rem, 6vw, 4.35rem);
+    line-height:1.04;letter-spacing:-.02em;margin:0 0 24px;
+  }
+  h1 em{font-style:italic;color:var(--sage)}
+  .hero p.lead{font-size:1.09rem;color:var(--navy-soft);max-width:34em;margin:0 0 34px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:34px 0 0;padding:0;list-style:none;font-size:.82rem;color:var(--sage)}
+  .hero-meta li{display:flex;align-items:center;gap:8px}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--sage-light);display:inline-block}
+
+  .hero-art{position:relative;display:grid;place-items:center;min-height:320px}
+  .hero-art .halo{
+    position:absolute;width:min(360px,84%);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #E7EAE2, #DCE1D8 62%, #D3D9CE);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.5), 0 30px 60px -36px rgba(30,41,59,.5);
+  }
+  .hero-art img{position:relative;width:min(240px,58%);border-radius:50%;box-shadow:0 26px 50px -30px rgba(30,41,59,.55)}
+  .hero-note{
+    position:absolute;bottom:6px;right:0;
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;
+    padding:10px 16px;font-size:.76rem;color:var(--sage);box-shadow:var(--shadow);
+  }
+
+  /* ---------- strip ---------- */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.55)}
+  .strip-inner{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 46px;padding:20px 0}
+  .strip span{font-family:var(--serif);font-size:.98rem;color:var(--sage);letter-spacing:.04em}
+
+  /* ---------- sections ---------- */
+  section{padding:84px 0}
+  .section-head{max-width:640px;margin-bottom:46px}
+  .section-head h2{
+    font-family:var(--serif);font-weight:400;font-size:clamp(1.9rem,3.4vw,2.6rem);
+    letter-spacing:-.015em;margin:0 0 14px;line-height:1.15;
+  }
+  .section-head p{margin:0;color:var(--sage);font-size:.98rem}
+  .section-kicker{font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);margin:0 0 16px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px 28px;box-shadow:var(--shadow);display:flex;flex-direction:column;
+    transition:transform .22s ease, box-shadow .22s ease;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(30,41,59,.05), 0 22px 46px -26px rgba(30,41,59,.34)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+  .card-icon{
+    width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:var(--cream-deep);color:var(--navy);flex:0 0 auto;
+  }
+  .card-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{font-family:var(--serif);font-weight:400;font-size:1.42rem;margin:0 0 6px;letter-spacing:-.01em}
+  .card .source{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);margin:0 0 20px}
+
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .badge--live{background:var(--navy);color:var(--cream)}
+  .badge--soon{background:var(--cream-deep);color:var(--sage);border:1px solid var(--line)}
+  .badge--free{background:transparent;color:var(--sage);border:1px solid var(--sage-light)}
+
+  .item{padding:16px 0;border-top:1px solid var(--line)}
+  .item:first-of-type{border-top:none;padding-top:2px}
+  .item-body{min-width:0}
+  .item-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:3px}
+  .item-title{font-weight:600;font-size:.97rem;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .item-desc{font-size:.85rem;color:var(--sage);margin:0}
+  .price{font-family:var(--serif);font-size:1rem;color:var(--navy);white-space:nowrap}
+  .price small{font-family:var(--sans);font-size:.7rem;color:var(--sage);letter-spacing:.06em}
+
+  .card-link{
+    margin-top:auto;padding-top:22px;
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.87rem;font-weight:600;text-decoration:none;color:var(--navy);
+  }
+  .card-link span{transition:transform .2s ease}
+  .card-link:hover span{transform:translateX(4px)}
+
+  /* ---------- pinterest band ---------- */
+  .band{
+    background:var(--navy);color:var(--cream);border-radius:28px;
+    padding:52px 46px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;
+    position:relative;overflow:hidden;
+  }
+  .band::after{
+    content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, rgba(148,163,160,.35), transparent 68%);
+  }
+  .band h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.6rem,2.8vw,2.15rem);margin:0 0 10px;letter-spacing:-.01em}
+  .band p{margin:0;color:rgba(250,248,245,.72);font-size:.95rem;max-width:36em}
+  .band .btn--primary{background:var(--cream);color:var(--navy)}
+  .band .btn--primary:hover{background:#fff}
+
+  /* ---------- about ---------- */
+  .about{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:52px;align-items:start}
+  .about h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.2vw,2.4rem);margin:0;letter-spacing:-.015em;line-height:1.2}
+  .about p{color:var(--navy-soft);margin:0 0 16px;font-size:.98rem}
+  .about .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;padding:0;list-style:none}
+  .about .facts li{font-size:.78rem;color:var(--sage);border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.6)}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:40px 0 54px;margin-top:20px}
+  .footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:22px;align-items:center}
+  .footer-brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:1rem}
+  .footer-brand img{width:30px;height:30px;border-radius:50%}
+  .footer-links{display:flex;flex-wrap:wrap;gap:20px;font-size:.83rem}
+  .footer-links a{text-decoration:none;color:var(--sage)}
+  .footer-links a:hover{color:var(--navy)}
+  .copyright{font-size:.76rem;color:var(--sage-light);width:100%;margin-top:6px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .grid{grid-template-columns:minmax(0,1fr)}
+    .hero{padding:64px 0 52px}
+    .hero-inner{grid-template-columns:1fr;gap:40px}
+    .hero-art{order:-1;min-height:250px}
+    .hero-art .halo{width:min(260px,70%)}
+    .hero-art img{width:min(170px,46%)}
+    .hero-note{position:static;margin-top:10px}
+    .nav{display:none}
+    .about{grid-template-columns:1fr;gap:26px}
+    .band{grid-template-columns:1fr;padding:38px 30px;border-radius:22px}
+    section{padding:64px 0}
+    .strip-inner{gap:10px 26px}
+    .strip span{font-size:.9rem}
+  }
+  @media (max-width:520px){
+    .wrap{width:calc(100% - 32px)}
+    .card{padding:24px 20px}
+    .header-inner{min-height:66px}
+    .brand img{width:34px;height:34px}
+    .brand-name{font-size:1.08rem}
+    .hero-actions .btn{width:100%;justify-content:center}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Studio Calm home">
+      <img src="avatar.png" alt="Studio Calm monogram">
+      <span class="brand-name">Studio Calm<span>.</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#planners">Planners</a>
+      <a href="#puzzles">Puzzle Books</a>
+      <a href="#stickers">Stickers</a>
+      <a href="#stock">Stock Art</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="https://studiocalmkr.gumroad.com" target="_blank" rel="noopener">Shop on Gumroad</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">Independent design studio</p>
+        <h1>Calm,<br>made <em>simple</em>.</h1>
+        <p class="lead">Minimalist digital planners, large-print puzzle books and cozy stickers — small, quiet things made to slow the day down.</p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="https://studiocalmkr.gumroad.com" target="_blank" rel="noopener">Browse the shop <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost" href="https://www.pinterest.com/studiocalmkr/" target="_blank" rel="noopener">Follow on Pinterest</a>
+        </div>
+        <ul class="hero-meta">
+          <li><span class="dot" aria-hidden="true"></span>Instant digital downloads</li>
+          <li><span class="dot" aria-hidden="true"></span>Print-ready, worldwide</li>
+          <li><span class="dot" aria-hidden="true"></span>Made in small batches</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <div class="halo" aria-hidden="true"></div>
+        <img src="avatar.png" alt="Studio Calm mark — a sage-green circle with the letters S and C">
+        <div class="hero-note">Paper, puzzles &amp; a slower pace</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="wrap strip-inner">
+      <span>Minimalist</span>
+      <span>Large print</span>
+      <span>Cozy</span>
+      <span>Print-ready</span>
+      <span>Made to keep</span>
+    </div>
+  </div>
+
+  <!-- Collection -->
+  <section id="collection">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-kicker">The collection</p>
+        <h2>Everything we make, in one place.</h2>
+        <p>Four small collections — planners to organise the day, puzzles to rest the mind, stickers to soften a message, and quiet artwork for your own projects.</p>
+      </div>
+
+      <div class="grid">
+
+        <!-- Planners -->
+        <article class="card" id="planners">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 3.5v17M4 9h4.5M12 9h5M12 13h5M12 17h3"/></svg>
+            </div>
+            <span class="badge badge--live">Available</span>
+          </div>
+          <h3>Digital Planners</h3>
+          <p class="source">Gumroad</p>
+
+          <div class="item">
+            <div class="item-body">
+              <div class="item-head">
+                <p class="item-title">Undated Minimalist Life Planner</p>
+                <span class="price">$12</span>
+              </div>
+              <p class="item-desc">A4 landscape · 26 hyperlinked pages · use it any year, on any tablet</p>
+            </div>
+          </div>
+          <div class="item">
+            <div class="item-body">
+              <div class="item-head">
+                <p class="item-title">Minimalist Daily Reset Starter <span class="badge badge--free">Free</span></p>
+                <span class="price">$0</span>
+              </div>
+              <p class="item-desc">A one-page printable to reset your day in ten minutes</p>
+            </div>
+          </div>
+
+          <a class="card-link" href="https://studiocalmkr.gumroad.com" target="_blank" rel="noopener">Visit the Gumroad store <span aria-hidden="true">→</span></a>
+        </article>
+
+        <!-- Puzzle books -->
+        <article class="card" id="puzzles">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h4A1.5 1.5 0 0 1 11 5.5v3a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 0 0 3h1A1.5 1.5 0 0 1 11 14.5v4A1.5 1.5 0 0 1 9.5 20h-4A1.5 1.5 0 0 1 4 18.5v-4A1.5 1.5 0 0 1 5.5 13h1a1.5 1.5 0 0 0 0-3h-1A1.5 1.5 0 0 1 4 8.5Z"/><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20H14"/></svg>
+            </div>
+            <span class="badge badge--soon">In review · coming soon</span>
+          </div>
+          <h3>Puzzle Books</h3>
+          <p class="source">Amazon KDP · Studio Calm Puzzle Collection</p>
+
+          <div class="item">
+            <div class="item-body">
+              <div class="item-head">
+                <p class="item-title">Cozy Winter Word Search</p>
+                <span class="price">$9.99</span>
+              </div>
+              <p class="item-desc">Large-print paperback · 108 pages · 52 themed puzzles with solutions</p>
+            </div>
+          </div>
+          <div class="item">
+            <div class="item-body">
+              <div class="item-head">
+                <p class="item-title">Large Print Sudoku for Seniors</p>
+                <span class="price">$9.99</span>
+              </div>
+              <p class="item-desc">Large-print paperback · 110 pages · 90 puzzles with full solutions</p>
+            </div>
+          </div>
+
+          <a class="card-link" href="https://www.pinterest.com/studiocalmkr/" target="_blank" rel="noopener">New titles launch on Amazon — previews on Pinterest <span aria-hidden="true">→</span></a>
+        </article>
+
+        <!-- Stickers -->
+        <article class="card" id="stickers">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2-.9 2-2 0-.6-.2-1-.5-1.4-.3-.4-.4-.8-.4-1.2 0-1 .8-1.9 1.9-1.9h1.6a3.9 3.9 0 0 0 3.9-3.9C20.5 6.4 16.7 3.5 12 3.5Z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.6" r="1"/><circle cx="16" cy="9.4" r="1"/></svg>
+            </div>
+            <span class="badge badge--soon">Coming soon · in review</span>
+          </div>
+          <h3>Cozy Stickers</h3>
+          <p class="source">LINE Creators Market</p>
+
+          <div class="item">
+            <div class="item-body">
+              <p class="item-title">Mochi Bear — Cozy Daily Stickers</p>
+              <p class="item-desc">A 16-sticker set of wordless, everyday messages — soft enough for any chat, in any language</p>
+            </div>
+          </div>
+
+          <a class="card-link" href="https://www.pinterest.com/studiocalmkr/" target="_blank" rel="noopener">See previews on Pinterest <span aria-hidden="true">→</span></a>
+        </article>
+
+        <!-- Stock art -->
+        <article class="card" id="stock">
+          <div class="card-top">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l4.8-4.6a2 2 0 0 1 2.7 0L20 19.5"/></svg>
+            </div>
+            <span class="badge badge--soon">Coming soon</span>
+          </div>
+          <h3>Stock Art</h3>
+          <p class="source">Adobe Stock &amp; Creative Fabrica</p>
+
+          <div class="item">
+            <div class="item-body">
+              <p class="item-title">Minimalist backgrounds</p>
+              <p class="item-desc">Quiet textures and soft palettes for covers, cards and social posts</p>
+            </div>
+          </div>
+          <div class="item">
+            <div class="item-body">
+              <p class="item-title">Cozy illustrations</p>
+              <p class="item-desc">Small, warm drawings for print-on-demand, packaging and personal projects</p>
+            </div>
+          </div>
+
+          <a class="card-link" href="https://www.pinterest.com/studiocalmkr/" target="_blank" rel="noopener">Preview the first collection <span aria-hidden="true">→</span></a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Pinterest band -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <h2>New work lands on Pinterest first.</h2>
+          <p>Planner spreads, puzzle previews and sticker sheets — pinned as they are made. Follow along, and save what you like for later.</p>
+        </div>
+        <a class="btn btn--primary" href="https://www.pinterest.com/studiocalmkr/" target="_blank" rel="noopener">@studiocalmkr <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section style="padding-top:0">
+    <div class="wrap about">
+      <h2>A small studio for quiet things.</h2>
+      <div>
+        <p>Studio Calm makes digital goods for people who like their days a little less loud: undated planners that work in any year, large-print puzzles that are easy on the eyes, and stickers that say something without saying a word.</p>
+        <p>Everything is designed in a narrow palette of cream, navy and sage, tested for print, and delivered as an instant download or a print-on-demand paperback — no warehouse, no waste, no fuss.</p>
+        <ul class="facts">
+          <li>Digital downloads</li>
+          <li>Print-on-demand books</li>
+          <li>Worldwide delivery</li>
+          <li>Made to be used, not admired</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <img src="avatar.png" alt="">
+      <span>Studio Calm</span>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://studiocalmkr.gumroad.com" target="_blank" rel="noopener">Gumroad</a>
+      <a href="https://www.pinterest.com/studiocalmkr/" target="_blank" rel="noopener">Pinterest</a>
+      <a href="#planners">Planners</a>
+      <a href="#puzzles">Puzzle Books</a>
+      <a href="#stickers">Stickers</a>
+    </nav>
+    <p class="copyright">© 2026 Studio Calm. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  // Slim border under the header once the page scrolls.
+  (function () {
+    var header = document.querySelector('.site-header');
+    if (!header) return;
+    var onScroll = function () {
+      header.classList.toggle('is-stuck', window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
+</script>
+
+</body>
+</html>
