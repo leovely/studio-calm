@@ -55,7 +55,7 @@ export function validateNetwork(doc) {
       }
     }
   }
-  if (Object.keys(names).length === 0 && !errors.length) errors.push('the network declares no agents');
+  if (names.size === 0 && !errors.length) errors.push('the network declares no agents');
   return { ok: errors.length === 0, errors, names };
 }
 
