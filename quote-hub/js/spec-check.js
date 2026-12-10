@@ -21,7 +21,7 @@ const log = (el, cls, text) => { el.className = `line ${cls}`; el.innerHTML = te
 function report(name, ok, detail = '') {
   results.push({ name, ok, detail });
   const li = document.createElement('li');
-  li.className = ok ? 'pass' : 'fail';
+  li.className = `line ${ok ? 'pass' : 'fail'}`;
   li.innerHTML = `<span class="mark">${ok ? 'PASS' : 'FAIL'}</span><span class="name"></span><span class="detail"></span>`;
   li.querySelector('.name').textContent = name;
   li.querySelector('.detail').textContent = detail;
