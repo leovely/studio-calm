@@ -244,6 +244,9 @@ export function createUi() {
       }
       const budget = ranking.budget;
       const over = budget ? Math.round((ranking.recommended_total - budget) * 100) / 100 : 0;
+      const topScoreTotal = Object.values(ranking.services || {})
+        .reduce((sum, s) => sum + (s.ranked[0]?.total || 0), 0);
+      const budgetSaved = Boolean(budget) && topScoreTotal > budget + 1e-9 && ranking.recommended_total <= budget + 1e-9;
       target.innerHTML = `
         <div class="compare-wrap">
           <table class="compare">
@@ -256,6 +259,7 @@ export function createUi() {
           ${budget ? `of a ${money(budget)} budget` : ''}
           ${budget && over > 0 ? `<span class="over">· ${money(over)} over budget</span>` : ''}
           ${budget && over <= 0 ? `<span class="under">· ${money(Math.abs(over))} to spare</span>` : ''}
+          ${budgetSaved ? '<span class="muted"> · picked to stay inside your budget</span>' : ''}
           ${ranking.first_quotes_total && ranking.first_quotes_total !== ranking.recommended_total
             ? `<span class="muted"> · before negotiation ${money(ranking.first_quotes_total)}</span>` : ''}
         </p>

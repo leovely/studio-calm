@@ -11,6 +11,30 @@ const SERVICES = ['move', 'clean', 'repair'];
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
+/**
+ * The best-scoring set of one offer per service whose total still fits the budget.
+ * Returns null when no combination fits, so the caller can show the best available.
+ */
+function bestCombination(services, names, budget) {
+  let best = null;
+  const walk = (i, picks, total, score) => {
+    if (i === names.length) {
+      if (total > budget + 1e-9) return;
+      if (!best || score > best.score + 1e-9
+        || (Math.abs(score - best.score) < 1e-9 && total < best.total)) {
+        best = { picks: picks.slice(), total, score };
+      }
+      return;
+    }
+    for (const offer of services[names[i]].ranked) {
+      walk(i + 1, picks.concat(offer), round2(total + offer.total), score + offer.score);
+    }
+  };
+  walk(0, [], 0, 0);
+  if (!best) return null;
+  return Object.fromEntries(names.map((name, i) => [name, best.picks[i]]));
+}
+
 const pick = (offer) => ({
   quote_id: offer.quote_id,
   vendor: offer.vendor,
@@ -140,7 +164,6 @@ export class QuoteState {
         const ratingScore = Math.min(25, Math.max(0, (o.rating - 4) * 25));
         return { ...pick(o), score: Math.round((priceScore + dateScore + ratingScore) * 10) / 10 };
       }).sort((a, b) => b.score - a.score || a.total - b.total);
-      const best = ranked[0] || null;
       out.services[service] = {
         ranked,
         unavailable: unavailable.map((o) => ({
@@ -152,13 +175,21 @@ export class QuoteState {
           reason: `${o.availability?.weekday_name || 'that day'}: ${o.availability?.status === 'closed' ? 'closed' : o.availability?.status}`,
         })),
       };
-      if (best) {
-        out.best_by_service[service] = best;
-        out.recommended_total = round2(out.recommended_total + best.total);
-      }
       const firstTotals = available.map((o) => (o.history?.[0]?.total ?? o.total));
       if (firstTotals.length) out.first_quotes_total = round2(out.first_quotes_total + Math.min(...firstTotals));
     }
+
+    const priced = Object.keys(out.services).filter((s) => out.services[s].ranked.length);
+    if (priced.length) {
+      // A budget is a constraint, not a label: pick the best combination that fits
+      // it, and only fall back to the best-scoring one when nothing fits.
+      const withinBudget = budget ? bestCombination(out.services, priced, budget) : null;
+      const picks = withinBudget || Object.fromEntries(priced.map((s) => [s, out.services[s].ranked[0]]));
+      out.best_by_service = picks;
+      out.recommended_total = round2(priced.reduce((sum, s) => sum + picks[s].total, 0));
+      out.fits_budget = Boolean(budget) ? out.recommended_total <= budget : null;
+    }
+
     const services = Object.keys(out.best_by_service);
     if (services.length) {
       const parts = services.map((s) => `${s}: ${out.best_by_service[s].vendor} $${out.best_by_service[s].total}`);
