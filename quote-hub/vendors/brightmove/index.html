@@ -49,11 +49,33 @@
 import { computeQuote } from './bridge/quote-engine.js';
 const card = await (await fetch('./rate-card.json')).json();
 const rows = document.querySelector('#rates tbody');
-const money = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 2});
+const money = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+/* A rate card mixes money, hours, days and multipliers. Each value is rendered in
+   its own unit so "min hours 2.5" can never read as "$2.50". */
+const UNIT = {
+  base_fee: money,
+  callout_fee: money,
+  deep_clean_fee: money,
+  hourly_rate: v => `${money(v)} / hour`,
+  packing_hourly: v => `${money(v)} / hour`,
+  per_bedroom: v => `${money(v)} / bedroom`,
+  stairs_fee_per_flight: v => `${money(v)} / flight`,
+  min_hours: v => `${v} hours`,
+  packing_hours: v => `${v} hours`,
+  short_notice_days: v => `${v} days`,
+  parts_pct: v => `${v}% of labour`
+};
+const formatRate = (k, v) => {
+  if (UNIT[k]) return UNIT[k](v);
+  if (k.endsWith('_pct')) return `${v}%`;
+  if (k.includes('multiplier')) return `×${v}`;
+  if (k.endsWith('_hours')) return `${v} hours`;
+  if (k.endsWith('_days')) return `${v} days`;
+  return money(v);
+};
 for (const [k, val] of Object.entries(card.rates)) {
   if (typeof val !== 'number' || !val) continue;
-  const label = k.replace(/_/g, ' ');
-  rows.insertAdjacentHTML('beforeend', `<tr><th>${label}</th><td>${k.includes('pct') ? val + '%' : k.includes('multiplier') ? '×' + val : money(val)}</td></tr>`);
+  rows.insertAdjacentHTML('beforeend', `<tr><th>${k.replace(/_/g, ' ')}</th><td>${formatRate(k, val)}</td></tr>`);
 }
 for (const [k, pct] of Object.entries(card.discounts)) {
   if (!pct) continue;

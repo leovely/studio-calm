@@ -51,6 +51,9 @@ const roleOf = (agent) => {
   return 'specialist';
 };
 
+const cap = (word) => String(word || '').charAt(0).toUpperCase() + String(word || '').slice(1);
+const round2 = (n) => Math.round(n * 100) / 100;
+
 export class Session {
   constructor({ manifest, entry, network, networkUrl, links, actions, ui, onEvent, mode = 'scripted', llm = null, budgets = {} }) {
     this.manifest = manifest;
@@ -194,6 +197,17 @@ export class Session {
       return { text: 'I could not tell which service you need. Tell me whether it is a move, a clean or a repair — for example "movers and a cleaner for next Saturday".' };
     }
 
+    // Every vendor prices one date. Ask the visitor for it instead of letting six
+    // agents fail with "brief.date is required".
+    const undated = services.filter((s) => !brief[`${s}_date`] && !brief.date);
+    if (undated.length) {
+      return {
+        text: `I have the ${this.serviceList(services)} work, but not the day. Which date should the vendors quote — for example 2026-12-22, or "next Saturday"?`,
+        brief,
+        needs_date: undated,
+      };
+    }
+
     const brokerNames = this.brokerNames(ctx, services);
     this.emit('plan', `Fan-out to ${brokerNames.length} broker agent${brokerNames.length === 1 ? '' : 's'}`,
       brokerNames.map((b) => `${b} → ${this.peerLabelOf(ctx, b)}`).join('\n'));
@@ -201,21 +215,30 @@ export class Session {
     const rounds = await Promise.all(brokerNames.map((name) => this.runAgent(name, {
       brief: this.briefForService(brief, name.replace('_broker', '')),
     }, { ...ctx, depth: ctx.depth + 1 })));
+    const misses = rounds.flatMap((r) => r?.misses || []);
 
-    const counterEligible = brief.cash_ready || brief.date_flexible;
+    const counterEligible = Boolean(brief.cash_ready || brief.date_flexible);
     if (counterEligible) {
       this.emit('plan', 'Counter-offer round', `Cash: ${brief.cash_ready ? 'yes' : 'no'} · flexible date: ${brief.date_flexible ? 'yes' : 'no'}`);
-      await Promise.all(brokerNames.map((name) => this.runAgent(name, {
+      const counterRounds = await Promise.all(brokerNames.map((name) => this.runAgent(name, {
         brief: this.briefForService(brief, name.replace('_broker', '')),
         counter_offer: true,
         cash_ready: Boolean(brief.cash_ready),
         date_flexible: Boolean(brief.date_flexible),
+        skip_if_closed: true,
       }, { ...ctx, depth: ctx.depth + 1 })));
+      rounds.push(...counterRounds);
     }
 
     const ranked = await this.runAgent(this.subAgent(ctx, 'comparator'), { budget_total: brief.budget_total }, { ...ctx, depth: ctx.depth + 1 });
     const ranking = ranked.ranking || {};
-    return { text: this.summaryText(brief, ranking), ranking, brief, rounds };
+    return { text: this.summaryText(brief, ranking, { misses, negotiated: counterEligible }), ranking, brief, rounds };
+  }
+
+  serviceList(services = []) {
+    const names = services.map((s) => ({ move: 'moving', clean: 'cleaning', repair: 'repair' }[s] || s));
+    if (names.length <= 1) return names.join('');
+    return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   }
 
   subAgent(ctx, role) {
@@ -289,14 +312,26 @@ export class Session {
   async scriptedAnalyst(agent, args, ctx) {
     const state = await this.callSiteAction('get_project_state', {}, ctx, agent);
     const parsed = parseBrief(args.request, { today: new Date().toISOString().slice(0, 10) });
-    const brief = { ...(state.result?.brief || {}), ...parsed };
+    // The request that is open owns the brief: nothing from an earlier request is
+    // carried over (no stale floors, dates or payment terms).
+    const previous = state.result?.brief || {};
+    const brief = { ...parsed };
+    if (!brief.notes && previous.notes) brief.notes = previous.notes;
+    const size = brief.bedrooms === 0 ? 'studio'
+      : (brief.bedrooms !== undefined && brief.bedrooms !== null ? `${brief.bedrooms} bed` : 'not stated');
+    const stairs = brief.stairs_flights !== undefined && brief.stairs_flights !== null
+      ? `${brief.stairs_flights} flights of stairs` : 'not stated';
+    const payment = brief.cash_ready === true ? 'cash' : brief.cash_ready === false ? 'card' : 'not stated';
     const wrote = await this.callSiteAction('set_project_brief', brief, ctx, agent);
     const lines = [
       `Services: ${(brief.services || []).join(', ') || 'none detected'}`,
-      `Date: ${brief.date || 'not given'}`,
-      `Bedrooms: ${brief.bedrooms ?? 'unknown'} · stairs: ${brief.stairs_flights ?? 0} flights`,
-      `Budget: ${brief.budget_total ? `$${brief.budget_total}` : 'not given'}`,
-      `Flexibility: ${brief.cash_ready ? 'cash' : 'card'}${brief.date_flexible ? ', flexible date' : ''}`,
+      `Date: ${brief.date || 'not stated'}`,
+      `Size: ${size}`,
+      `Stairs: ${stairs}`,
+      `Budget: ${brief.budget_total ? `$${brief.budget_total}` : 'not stated'}`,
+      `Payment: ${payment}`,
+      `Dates: ${brief.date_flexible ? 'flexible' : 'not stated'}`,
+      `Negotiation: ${brief.cash_ready || brief.date_flexible ? 'on' : 'off — cash or a flexible date unlocks a counter-offer'}`,
     ];
     return { text: lines.join(' · '), brief, ok: wrote.status === 'succeeded' };
   }
@@ -306,9 +341,11 @@ export class Session {
     const partners = tools.filter((t) => t.kind === 'peer');
     if (!partners.length) throw new NetworkError('no_partner', `${agent.name} has no partner network to call`);
     const recordRef = tools.find((t) => t.kind === 'action' && t.name === 'record_offer');
+    const skipClosedCounter = Boolean(args.counter_offer && args.skip_if_closed);
 
     const lines = [];
     const quotes = [];
+    const misses = [];
     for (const peer of partners) {
       try {
         const quote = await this.invokePeer(peer, {
@@ -318,18 +355,25 @@ export class Session {
           date_flexible: Boolean(args.date_flexible),
         }, { ...ctx, depth: ctx.depth + 1 });
         quotes.push(quote);
-        if (recordRef && quote?.ok) {
+        // A vendor that is closed that day does not get to improve its price in the
+        // counter-offer round; its first quote stands and the table shows it as closed.
+        const closedCounter = skipClosedCounter && quote?.availability?.status === 'closed';
+        if (recordRef && quote?.ok && !closedCounter) {
           await this.callSiteAction('record_offer', { offer: quote, broker: agent.name }, ctx, agent);
         }
         lines.push(quote?.ok
-          ? `${quote.vendor}: $${quote.total} (${quote.availability?.status || 'unknown'})${quote.counter_offer ? ' after counter-offer' : ''}`
+          ? `${quote.vendor}: $${quote.total} (${quote.availability?.status || 'unknown'})${quote.counter_offer && !closedCounter ? ' after counter-offer' : ''}${closedCounter ? ' — closed, first quote kept' : ''}`
           : `${peer.label || peer.url}: no quote — ${quote?.reason || 'unavailable'}`);
+        if (quote && quote.ok === false) {
+          misses.push({ code: 'no_quote', reason: `${quote.vendor || peer.label || peer.url}: ${quote.reason || 'no quote'}`, peer: peer.label || peer.url });
+        }
       } catch (err) {
         lines.push(`${peer.label || peer.url}: unreachable — ${err.message}`);
+        misses.push({ code: err.code || 'unreachable', reason: err.message, peer: peer.label || peer.url });
         this.emit('error', `${agent.name}: ${peer.label || peer.url} unreachable`, err.message);
       }
     }
-    return { text: lines.join(' · '), quote: quotes.find((q) => q?.ok), quotes };
+    return { text: lines.join(' · '), quote: quotes.find((q) => q?.ok), quotes, misses };
   }
 
   async scriptedComparator(agent, args, ctx) {
@@ -365,16 +409,28 @@ export class Session {
     return { text, quote };
   }
 
-  summaryText(brief, ranking) {
+  summaryText(brief, ranking, { misses = [], negotiated = true } = {}) {
     const best = ranking?.best_by_service || {};
-    const parts = Object.entries(best).map(([service, entry]) => `${service}: ${entry.vendor} $${entry.total}`);
+    const entries = Object.entries(best);
+    if (!entries.length) {
+      if (misses.length && misses.every((m) => m?.code === 'consent_declined')) {
+        return 'You did not allow any vendor contact, so there is no quote to compare. Run the request again and choose “Allow this contact” — or tick the box in that dialog to allow the remaining vendor sites for this visit in one go.';
+      }
+      const reasons = [...new Set(misses.map((m) => m?.reason).filter(Boolean))].slice(0, 2);
+      return `No vendor agent came back with a quote${reasons.length ? ` (${reasons.join('; ')})` : ''}. Check that the vendor contact is allowed and that the date is ahead of you, then run it again.`;
+    }
+    const parts = entries.map(([service, entry]) => `${cap(service)}: ${entry.vendor} $${entry.total}`);
+    const first = ranking?.first_quotes_total && ranking.first_quotes_total !== ranking.recommended_total
+      ? ` Before negotiation the cheapest came to $${ranking.first_quotes_total}.` : '';
     const budgetLine = ranking?.budget
-      ? ` Recommended total $${ranking.recommended_total} against a $${ranking.budget} budget.`
+      ? ` Recommended total $${ranking.recommended_total} against a $${ranking.budget} budget`
+        + (ranking.recommended_total > ranking.budget
+          ? ` — $${round2(ranking.recommended_total - ranking.budget)} over, so it is the best available rather than one that fits.`
+          : `, $${round2(ranking.budget - ranking.recommended_total)} to spare.`)
       : ` Recommended total $${ranking?.recommended_total ?? 0}.`;
-    const first = ranking?.first_quotes_total
-      ? ` First quotes came to $${ranking.first_quotes_total}; after the counter-offer round they come to $${ranking.recommended_total}.`
-      : '';
-    return `Here is what the vendor agents came back with. ${parts.join(' · ')}.${first}${budgetLine}`;
+    const noNegotiation = !negotiated
+      ? ' I did not run a counter-offer round: tell me you can pay cash or that your date is flexible and I will push on price.' : '';
+    return `Here is what the vendor agents came back with — ${parts.join(' · ')}.${first}${budgetLine}${noNegotiation}`;
   }
 
   // -------------------------------------------------------------------- LLM path

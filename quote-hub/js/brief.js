@@ -80,8 +80,11 @@ export function parseBrief(text, { today = iso(new Date()) } = {}) {
   const money = lower.match(/\$\s?(\d{2,5})/) || lower.match(/(\d{2,5})\s*(?:dollars|usd|bucks)/) || lower.match(/budget[^\d]{0,14}(\d{2,5})/);
   if (money) brief.budget_total = Number(money[1]);
 
-  brief.cash_ready = /\bcash\b/.test(lower);
-  brief.date_flexible = /(flexible|any day|anytime|either day|any weekday)/.test(lower);
+  // Only record what the visitor actually said. "Not mentioned" stays undefined so
+  // the brief panel can show "not stated" instead of inventing "card" or a floor.
+  if (/\bcash\b/.test(lower)) brief.cash_ready = true;
+  else if (/\b(card|credit card|debit card|bank transfer)\b/.test(lower)) brief.cash_ready = false;
+  if (/(flexible|any day|anytime|either day|any weekday|whenever)/.test(lower)) brief.date_flexible = true;
 
   const tasks = [];
   for (const [id, words] of Object.entries(TASK_WORDS)) {
@@ -93,6 +96,7 @@ export function parseBrief(text, { today = iso(new Date()) } = {}) {
   }
   if (tasks.length) brief.repair_tasks = tasks;
 
-  if (!brief.bedrooms) brief.bedrooms = 1;
+  // No default bedroom count: a "studio" is 0 and an unstated size stays unknown
+  // (the vendor engine falls back to 1 bed when it prices, and the brief says so).
   return brief;
 }

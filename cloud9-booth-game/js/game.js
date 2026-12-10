@@ -11,6 +11,8 @@ window.DraftBlitz = window.DraftBlitz || {};
 
   var state = {
     phase: 'attract',        // attract | play | result | share | board
+    armed: false,            // false during the READY / SET / GO beat
+    paused: false,           // true while the staff panel is open during a round
     timeLeft: 0,
     score: 0,
     combo: 0,
@@ -31,6 +33,7 @@ window.DraftBlitz = window.DraftBlitz || {};
   var rafId = null;
   var lastTs = 0;
   var pending = null;       // timeout handle for "next call" transitions
+  var countdownTimer = null;
 
   function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -104,7 +107,12 @@ window.DraftBlitz = window.DraftBlitz || {};
   /* --------------------------------------------------------------- rounds */
   function start() {
     clearPending();
+    clearCountdown();
     state.phase = 'play';
+    state.armed = false;
+    state.paused = false;
+    state.locked = true;
+    state.prompt = null;
     state.timeLeft = C.roundSeconds;
     state.score = 0;
     state.combo = 0;
@@ -114,7 +122,6 @@ window.DraftBlitz = window.DraftBlitz || {};
     state.promptIndex = 0;
     state.picks = [];
     state.slot = 0;
-    state.locked = false;
     state.run = null;
     state.lastTickSecond = 99;
 
@@ -123,8 +130,30 @@ window.DraftBlitz = window.DraftBlitz || {};
     UI.setStreak(0, 1);
     UI.setClock(C.roundSeconds, C.roundSeconds);
     UI.show('play');
+    UI.clearToast();
     DB.audio.play('start');
-    nextPrompt();
+    countdown();
+  }
+
+  /* A short ready beat before the first call: three beats, ~2 s in total, so the
+     visitor can see the board before the 30 seconds start running. */
+  function countdown() {
+    var steps = ['READY', 'SET', 'GO'];
+    var index = 0;
+    UI.showReady(steps[0]);
+    countdownTimer = window.setInterval(function () {
+      index += 1;
+      if (index < steps.length) { UI.showReady(steps[index]); return; }
+      clearCountdown();
+      if (state.phase !== 'play') return;
+      state.armed = true;
+      state.locked = false;
+      nextPrompt();
+    }, 620);
+  }
+
+  function clearCountdown() {
+    if (countdownTimer) { window.clearInterval(countdownTimer); countdownTimer = null; }
   }
 
   function nextPrompt() {
@@ -146,7 +175,7 @@ window.DraftBlitz = window.DraftBlitz || {};
   }
 
   function attempt(index) {
-    if (state.phase !== 'play' || state.locked) return;
+    if (state.phase !== 'play' || state.locked || !state.armed || state.paused) return;
     var prompt = state.prompt;
     if (!prompt || !prompt.cards[index]) return;
     var card = prompt.cards[index];
@@ -164,7 +193,8 @@ window.DraftBlitz = window.DraftBlitz || {};
       state.timeLeft = Math.max(0, state.timeLeft - C.wrongPenaltySeconds);
       UI.setStreak(0, 1);
       UI.flagCard(index, reason, false);
-      UI.pop('-' + C.wrongPenaltySeconds.toFixed(0) + 's', true, UI.cardEl(index));
+      UI.pop('-' + C.wrongPenaltySeconds.toFixed(0) + 's', true, UI.cardEl(index), 'score');
+      UI.toast(reason + '  −' + C.wrongPenaltySeconds.toFixed(0) + 's', true, 1100);
       DB.audio.play('miss');
       pending = window.setTimeout(function () {
         if (state.timeLeft <= 0) { endRound(); return; }
@@ -192,11 +222,11 @@ window.DraftBlitz = window.DraftBlitz || {};
 
     if (state.combo >= 3) {
       DB.audio.play('streak', state.combo);
-      UI.pop('STREAK \u00d7' + mult.toFixed(1), false, UI.cardEl(index));
+      UI.pop('STREAK \u00d7' + mult.toFixed(1), false, UI.cardEl(index), 'streak');
     } else {
       DB.audio.play('pick');
     }
-    UI.pop('+' + points, false, UI.cardEl(index));
+    UI.pop('+' + points, false, UI.cardEl(index), 'score');
 
     if (state.slot >= C.lineupSize) {
       state.score += C.rosterBonus;
@@ -242,6 +272,7 @@ window.DraftBlitz = window.DraftBlitz || {};
     lastTs = ts;
 
     if (state.phase !== 'play') return;
+    if (!state.armed || state.paused) return;
 
     state.timeLeft -= dt;
     if (!state.locked) state.decisionLeft -= dt;
@@ -287,7 +318,7 @@ window.DraftBlitz = window.DraftBlitz || {};
       bestCombo: state.bestCombo,
       roster: state.picks.slice(),
       tier: tierFor(state.score),
-      rank: DB.board.rankOf(state.score),
+      rank: state.score > 0 ? DB.board.rankOf(state.score) : null,
       saved: false,
       id: null,
       name: null
@@ -311,13 +342,26 @@ window.DraftBlitz = window.DraftBlitz || {};
     phase: function () { return state.phase; },
     setPhase: function (name) {
       state.phase = name;
-      if (name !== 'play') clearPending();
+      if (name !== 'play') { clearPending(); clearCountdown(); state.armed = false; state.paused = false; }
     },
+
+    pause: function (on) {
+      state.paused = Boolean(on);
+      return state.paused;
+    },
+
+    isPaused: function () { return state.paused; },
+
+    isArmed: function () { return state.armed; },
     lastRun: function () { return state.run; },
 
     save: function (initials) {
       if (!state.run || state.run.saved) return state.run;
-      var name = (initials || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'YOU';
+      var name = (initials || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+      if (name.length < 3) {
+        UI.toast('Use 3 letters or numbers', true, 1800);
+        return state.run;
+      }
       var entry = DB.board.add({
         name: name,
         score: state.run.score,
@@ -327,9 +371,9 @@ window.DraftBlitz = window.DraftBlitz || {};
       state.run.saved = true;
       state.run.id = entry.id;
       state.run.name = name;
-      state.run.rank = DB.board.rankOf(state.run.score);
+      state.run.rank = state.run.score > 0 ? DB.board.rankOf(state.run.score) : null;
       UI.renderResult(state.run);
-      UI.toast('Saved as ' + name + ' \u2014 rank #' + state.run.rank, false, 2000);
+      UI.toast('Saved as ' + name + (state.run.rank ? ' \u2014 rank #' + state.run.rank : ''), false, 2000);
       return state.run;
     },
 

@@ -109,7 +109,14 @@ window.DraftBlitz = window.DraftBlitz || {};
     },
 
     addSimRival: function () {
-      var pool = RIVALS.slice();
+      var entries = API.all();
+      /* Never put the same name on the board twice: a real booth board has one row
+         per person, and a duplicate KIRA reads as a bug. */
+      var used = entries.map(function (e) { return e.name; });
+      var pool = RIVALS.filter(function (n) { return used.indexOf(n) < 0; });
+      if (!pool.length) {
+        pool = RIVALS.map(function (n) { return n + '-' + (2 + Math.floor(Math.random() * 8)); });
+      }
       var name = pool[Math.floor(Math.random() * pool.length)];
       var base = 1800 + Math.floor(Math.random() * 4600);
       var entry = {
@@ -135,9 +142,21 @@ window.DraftBlitz = window.DraftBlitz || {};
       return [];
     },
 
+    /* Empty the board, then put the sample SIM rows straight back: a cleared booth
+       board must never be left almost empty, and "sample scores return on reload"
+       has to be true without a reload. */
     clearAll: function () {
-      write([]);
       try { localStorage.removeItem(DB.config.storageKey); } catch (e) {}
+      mem = [];
+      initialized = false;
+      return API.init();
+    },
+
+    /* Put the six sample rows back without touching real runs. */
+    reseed: function () {
+      var real = API.all().filter(function (e) { return !e.sim; });
+      write(sort(seedEntries().concat(real)).slice(0, MAX));
+      return API.all();
     }
   };
 

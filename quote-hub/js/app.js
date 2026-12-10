@@ -17,6 +17,8 @@ const state = new QuoteState();
 const actions = createActions(state);
 const $ = (sel) => document.querySelector(sel);
 let site = null;
+let lastRequest = '';
+let lastRanking = null;
 
 installErrorLog();
 
@@ -78,7 +80,8 @@ async function boot() {
     if (!refs.ok) throw new NetworkError('bad_references', refs.errors[0]);
 
     site = { manifest, entry, network, defUrl, links };
-    $('#networkLine').textContent = `${entry.name} · front agent ${entry.front_man} · ${network.tools.length} agents · ${validateNetwork(network).names.size} names`;
+    const vendorCount = Math.max(0, network.tools.length - 1);
+    $('#networkLine').textContent = `${entry.name} · 1 concierge + ${vendorCount} vendor agents · ${validateNetwork(network).names.size} names`;
     $('#vendorLinks').innerHTML = Object.entries(links)
       .map(([name, url]) => `<a class="chip" href="${url.replace(/[^/]+$/, '')}" target="_blank" rel="noopener">${escapeHtml(manifest.link_labels?.[name] || name)}</a>`)
       .join(' ');
@@ -102,11 +105,23 @@ const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 async function send(request) {
   if (!site) return;
   const text = String(request || '').trim();
-  if (!text) return;
+  if (!text) {
+    ui.notice('Type what you need first — for example “movers and a cleaner on 2026-12-22, budget $400”. Or press “Run the demo request”.');
+    return;
+  }
+  // A new request opens a new round: the previous round's quotes, total and hold
+  // buttons are dropped before any vendor is asked again.
+  state.startRequest({ notes: text });
+  lastRequest = text;
+  lastRanking = null;
   ui.clear();
   ui.userMessage(text);
+  ui.renderBrief(state.brief);
+  ui.renderComparison(null);
+  ui.renderReservations(state.reservations);
   ui.busy(true, 'Negotiating…');
   const { session, mode, profile } = sessionFor();
+  ui.simulation = mode !== 'llm';
   if (mode === 'llm' && !profile) {
     ui.busy(false);
     ui.error('No model key is set, so the model-driven run cannot start. Nothing was called.', { code: 'no_key', hint: HINTS.no_key });
@@ -116,23 +131,40 @@ async function send(request) {
     const result = await session.runFrontAgent(text);
     ui.agentMessage(result?.text || '(no answer)', { author: 'Concierge' });
     const ranking = result?.ranking || (await session.callSiteAction('rank_offers', {}, session.contextFor('hub'), null)).result;
-    ui.renderComparison(ranking);
+    lastRanking = ranking;
+    ui.renderComparison(ranking, { holds: state.reservations });
     ui.renderBrief(state.brief);
     ui.renderReservations(state.reservations);
     ui.setOrigins([...session.origins]);
+    if (!Object.keys(ranking?.best_by_service || {}).length) {
+      ui.retryButton('Run this request again', () => send(text));
+    }
   } catch (err) {
     ui.error(err.message || 'The request stopped.', { code: err.code || 'run_failed', hint: hintFor(err) });
     ui.renderBrief(state.brief);
-    ui.renderComparison(state.rank({}));
+    ui.renderComparison(state.rank({}), { holds: state.reservations });
     ui.setOrigins([...session.origins]);
+    ui.retryButton('Run this request again', () => send(text));
   } finally {
     session.close();
     ui.busy(false);
   }
 }
 
+const pretty = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return iso || '';
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso
+    : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+};
+
 async function reserve({ quote_id, date, name }) {
   if (!site) return;
+  const existing = state.holdsByQuote().get(quote_id);
+  if (existing) {
+    ui.agentMessage(`${existing.code} already holds ${existing.vendor} on ${pretty(existing.date)}. Nothing was added — one quote holds once.`, { author: 'Desk' });
+    return;
+  }
   if (!name || !name.trim()) {
     ui.error('Type your name for the hold first — the page needs it for the reservation.', { code: 'missing_name' });
     return;
@@ -141,13 +173,19 @@ async function reserve({ quote_id, date, name }) {
   try {
     const out = await session.callSiteAction('reserve_slot', { quote_id, date, name }, session.contextFor('hub'), null);
     if (out.status === 'succeeded' && out.result?.ok) {
-      ui.agentMessage(`Held: ${out.result.reservation.code} — ${out.result.reservation.vendor}, ${out.result.reservation.date}, $${out.result.reservation.total}. Demo hold only; nothing was paid.`, { author: 'Desk' });
+      const held = out.result.reservation;
+      if (out.result.already) {
+        ui.agentMessage(`Already held: ${held.code} — ${held.vendor}, ${pretty(held.date)}. Nothing was added.`, { author: 'Desk' });
+      } else {
+        ui.agentMessage(`Held: ${held.code} — ${held.vendor}, ${pretty(held.date)}, $${held.total}. Demo hold only; nothing was paid.`, { author: 'Desk' });
+      }
     } else if (out.status === 'cancelled') {
       ui.agentMessage('No hold was placed; you cancelled the confirmation.', { author: 'Desk' });
     } else {
       ui.error(out.result?.reason || out.message || 'The hold did not go through.', { code: out.status });
     }
     ui.renderReservations(state.reservations);
+    if (lastRanking) ui.renderComparison(lastRanking, { holds: state.reservations });
   } finally {
     session.close();
   }
@@ -161,11 +199,21 @@ function refreshModeUi() {
   const mode = loadMode();
   const profile = loadProfile();
   const badge = $('#modeBadge');
-  badge.textContent = mode === 'llm' && profile ? `Model: ${profile.model}` : 'Simulation';
-  badge.className = `badge ${mode === 'llm' && profile ? 'badge-llm' : 'badge-sim'}`;
+  if (mode === 'llm' && profile) {
+    badge.textContent = `Model: ${profile.model}`;
+    badge.className = 'badge badge-llm';
+  } else if (mode === 'llm') {
+    badge.textContent = 'Model mode · no key';
+    badge.className = 'badge badge-warn';
+  } else {
+    badge.textContent = 'Simulation';
+    badge.className = 'badge badge-sim';
+  }
   $('#modeHint').textContent = mode === 'llm' && profile
     ? `Running on your key via ${profile.baseUrl} · ${maskKey(profile.apiKey)}`
-    : 'Deterministic planner, no model calls, no key needed.';
+    : mode === 'llm'
+      ? 'Model mode needs a router URL, a model and a key — add them under ⚙ AI model settings, or switch to Simulation.'
+      : 'Deterministic planner, no model calls, no key needed.';
 }
 
 function openSettings() {

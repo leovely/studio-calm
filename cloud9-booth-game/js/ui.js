@@ -142,6 +142,7 @@ window.DraftBlitz = window.DraftBlitz || {};
     },
     setCall: function (prompt, list) {
       var role = list.roles[prompt.role];
+      UI.refs.call.classList.remove('is-ready');
       UI.refs.callRole.textContent = role.name;
       UI.refs.callRole.style.setProperty('--role-color', role.color);
       if (prompt.powerMin > 0) {
@@ -156,6 +157,17 @@ window.DraftBlitz = window.DraftBlitz || {};
       } else {
         UI.refs.callBan.hidden = true;
       }
+    },
+
+    /* Between "TAP TO PLAY" and the first call: a short, unmissable ready beat, so
+       a first-time visitor is not already losing the first call. */
+    showReady: function (text) {
+      UI.refs.call.classList.add('is-ready');
+      UI.refs.callRole.textContent = text;
+      UI.refs.callRole.style.setProperty('--role-color', 'var(--cyan)');
+      UI.refs.callPower.hidden = true;
+      UI.refs.callBan.hidden = true;
+      UI.setCallTimer(0);
     },
 
     /* ------------------------------------------------------------ lineup */
@@ -195,13 +207,17 @@ window.DraftBlitz = window.DraftBlitz || {};
       return UI.refs.cards.querySelector('[data-index="' + index + '"]');
     },
 
-    pop: function (text, bad, anchor) {
+    pop: function (text, bad, anchor, slot) {
       var host = UI.refs.fx;
-      var node = make('div', 'pop' + (bad ? ' pop--bad' : ''), text);
+      var cls = 'pop' + (bad ? ' pop--bad' : '');
+      if (slot === 'streak') cls += ' pop--streak';
+      else if (slot === 'score') cls += ' pop--score';
+      var node = make('div', cls, text);
       if (anchor && anchor.getBoundingClientRect) {
         var rect = anchor.getBoundingClientRect();
+        var share = slot === 'streak' ? 0.2 : slot === 'score' ? 0.62 : 0.34;
         node.style.left = (rect.left + rect.width / 2) + 'px';
-        node.style.top = (rect.top + rect.height * 0.34) + 'px';
+        node.style.top = (rect.top + rect.height * share) + 'px';
       } else {
         node.style.left = '50%';
         node.style.top = '26%';
@@ -219,6 +235,13 @@ window.DraftBlitz = window.DraftBlitz || {};
       toastTimer = window.setTimeout(function () { t.classList.remove('is-on'); }, ms || 1800);
     },
 
+    clearToast: function () {
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = null;
+      UI.refs.toast.classList.remove('is-on', 'is-bad');
+      UI.refs.toast.textContent = '';
+    },
+
     /* -------------------------------------------------------------- lists */
     renderAttractTop: function (entries) {
       var host = UI.refs.attractTop;
@@ -231,7 +254,7 @@ window.DraftBlitz = window.DraftBlitz || {};
       top.forEach(function (entry, i) {
         host.appendChild(make('li', '',
           '<span class="rank">' + (i + 1) + '</span>' +
-          '<span class="who">' + UI.escape(entry.name) + '</span>' +
+          '<span class="who">' + UI.escape(entry.name) + (entry.sim ? ' <span class="tag">SIM</span>' : '') + '</span>' +
           '<span class="pts">' + entry.score.toLocaleString('en-US') + '</span>'));
       });
     },
@@ -266,10 +289,23 @@ window.DraftBlitz = window.DraftBlitz || {};
       el('statPicks').textContent = String(run.picks);
       el('statAcc').textContent = run.accuracy + '%';
       el('statCombo').textContent = String(run.bestCombo);
-      el('statRank').textContent = '#' + run.rank;
+      el('statRank').textContent = run.rank ? '#' + run.rank : '—';
+
+      /* The initials survive a trip to the share card or the board, and a saved run
+         cannot be saved twice (or edited into a second entry). */
+      var input = el('initials');
+      var button = el('btnSave');
+      if (input) {
+        if (run.saved || !input.value) input.value = run.name || '';
+        input.disabled = Boolean(run.saved);
+      }
+      if (button) {
+        button.disabled = Boolean(run.saved);
+        button.textContent = run.saved ? 'SAVED TO BOOTH BOARD' : 'SAVE TO BOOTH BOARD';
+      }
       el('saveHint').textContent = run.saved
-        ? 'Saved to the booth board. Press LEADERBOARD to see it.'
-        : '3 letters, or skip to see the board';
+        ? 'Saved as ' + run.name + ' — tap LEADERBOARD to see the board.'
+        : '3 letters, or tap LEADERBOARD to see the board.';
     },
 
     /* -------------------------------------------------------------- share */
@@ -281,7 +317,7 @@ window.DraftBlitz = window.DraftBlitz || {};
       stats.innerHTML =
         '<div><b>' + run.picks + '</b><span>PICKS</span></div>' +
         '<div><b>' + run.accuracy + '%</b><span>ACCURACY</span></div>' +
-        '<div><b>' + run.bestCombo + 'x</b><span>STREAK</span></div>';
+        '<div><b>' + run.bestCombo + 'x</b><span>BEST STREAK</span></div>';
 
       var roster = el('cardRoster');
       roster.innerHTML = '';
@@ -291,50 +327,30 @@ window.DraftBlitz = window.DraftBlitz || {};
         roster.appendChild(chip);
       });
 
-      el('shareText').textContent =
-        'I drafted ' + run.picks + ' operatives and scored ' + run.score.toLocaleString('en-US') +
-        ' in 30 seconds on Skyline Draft Blitz (' + run.tier.name + '). ' +
-        'Beat me at the Cloud9 \u00d7 JetBrains booth. ' + DB.config.share.hashtag;
+      el('shareText').textContent = run.picks <= 1
+        ? 'I fumbled the draft: ' + run.picks + ' pick and ' + run.score.toLocaleString('en-US')
+          + ' points in 30 seconds on Skyline Draft Blitz. Your turn. ' + DB.config.share.hashtag
+        : 'I drafted ' + run.picks + ' operatives and scored ' + run.score.toLocaleString('en-US')
+          + ' in 30 seconds on Skyline Draft Blitz (' + run.tier.name + '). '
+          + 'Beat me at the booth. ' + DB.config.share.hashtag;
 
-      UI.drawQr(el('qrCanvas'), 'DraftBlitz|' + run.score + '|' + run.tier.name + '|' + run.bestCombo);
+      /* The QR encodes the live booth URL from config.js, so a phone that scans the
+         card actually lands on the game. */
+      UI.drawQr(el('qrCanvas'), DB.config.share.url);
     },
 
-    /* Stylised QR placeholder — clearly labelled as a slot to be wired to the
-     * real booth URL. Deterministic so the same run always looks the same. */
-    drawQr: function (canvas, seedText) {
+    drawQr: function (canvas, text) {
       if (!canvas || !canvas.getContext) return;
+      try {
+        if (DB.qr && DB.qr.draw(canvas, text)) return;
+      } catch (e) { /* fall through to a readable fallback */ }
       var ctx = canvas.getContext('2d');
-      var size = 25;
-      var cell = canvas.width / size;
-      var hash = 2166136261;
-      for (var i = 0; i < seedText.length; i++) {
-        hash ^= seedText.charCodeAt(i);
-        hash = Math.imul(hash, 16777619) >>> 0;
-      }
-      function next() {
-        hash ^= hash << 13; hash >>>= 0;
-        hash ^= hash >>> 17;
-        hash ^= hash << 5; hash >>>= 0;
-        return hash / 4294967296;
-      }
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#0b1226';
-      for (var y = 0; y < size; y++) {
-        for (var x = 0; x < size; x++) {
-          var finder = (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7);
-          if (finder) continue;
-          if (next() > 0.52) ctx.fillRect(x * cell, y * cell, cell, cell);
-        }
-      }
-      [[0, 0], [size - 7, 0], [0, size - 7]].forEach(function (pos) {
-        ctx.fillStyle = '#0b1226';
-        ctx.fillRect(pos[0] * cell, pos[1] * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect((pos[0] + 1) * cell, (pos[1] + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = '#0b1226';
-        ctx.fillRect((pos[0] + 2) * cell, (pos[1] + 2) * cell, 3 * cell, 3 * cell);
-      });
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText('QR unavailable', canvas.width / 2, canvas.height / 2);
     },
 
     /* --------------------------------------------------------------- misc */

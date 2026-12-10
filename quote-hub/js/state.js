@@ -1,8 +1,15 @@
 // The page's own data: the brief, the offers vendor agents returned, the ranking
 // and any reservation. Only this page reads and writes it; an agent reaches it
 // through the site actions in site-actions.js.
+//
+// One request owns one round of quotes. `startRequest()` opens a new round and
+// drops the previous brief and offers, so a second question never inherits the
+// first one's vendors, dates or total. Every offer carries the request id it
+// belongs to, and the ranking only reads offers from the open round.
 
 const SERVICES = ['move', 'clean', 'repair'];
+
+const round2 = (n) => Math.round(n * 100) / 100;
 
 const pick = (offer) => ({
   quote_id: offer.quote_id,
@@ -24,6 +31,7 @@ const pick = (offer) => ({
 
 export class QuoteState {
   constructor() {
+    this.requestId = 0;
     this.brief = { services: [] };
     this.offers = { move: [], clean: [], repair: [] };
     this.reservations = [];
@@ -33,12 +41,25 @@ export class QuoteState {
   snapshot() {
     return {
       ok: true,
+      request_id: this.requestId,
       brief: this.brief,
       offers: this.offers,
       reservations: this.reservations,
       counts: Object.fromEntries(SERVICES.map((s) => [s, this.offers[s].length])),
       updated_at: new Date(this.updatedAt).toISOString(),
     };
+  }
+
+  /**
+   * Open a new request. The previous round's offers, brief values and hold
+   * buttons go away; the reservations already made stay on the page as history.
+   */
+  startRequest({ notes = '' } = {}) {
+    this.requestId += 1;
+    this.brief = notes ? { services: [], notes: String(notes).slice(0, 600) } : { services: [] };
+    this.offers = { move: [], clean: [], repair: [] };
+    this.updatedAt = Date.now();
+    return { ok: true, request_id: this.requestId, brief: this.brief };
   }
 
   setBrief(patch = {}) {
@@ -72,19 +93,32 @@ export class QuoteState {
     if (!SERVICES.includes(offer.service)) return { ok: false, reason: `unknown service: ${offer.service}` };
     if (typeof offer.total !== 'number') return { ok: false, reason: 'the quote has no total' };
     const list = this.offers[offer.service];
-    const index = list.findIndex((o) => o.vendor_id === offer.vendor_id);
+    const index = list.findIndex((o) => o.vendor_id === offer.vendor_id && o.request_id === this.requestId);
     const history = index >= 0 ? [...(list[index].history || [pick(list[index])]), pick(offer)] : [pick(offer)];
-    const record = { ...pick(offer), history };
+    const record = { ...pick(offer), request_id: this.requestId, history };
     if (index >= 0) list[index] = record;
     else list.push(record);
     this.updatedAt = Date.now();
     return { ok: true, offer: record, offers: list.length, replaced: index >= 0 };
   }
 
+  /** Offers recorded for the request that is open right now. */
+  currentOffers(service) {
+    return this.offers[service].filter((o) => o.request_id === this.requestId);
+  }
+
+  /** quote_id → the hold that already exists for it, so a second tap cannot duplicate it. */
+  holdsByQuote() {
+    const map = new Map();
+    for (const r of this.reservations) if (r.status === 'held') map.set(r.quote_id, r);
+    return map;
+  }
+
   rank({ budget_total } = {}) {
     const budget = Number(budget_total ?? this.brief.budget_total ?? 0) || 0;
     const out = {
       ok: true,
+      request_id: this.requestId,
       budget: budget || null,
       services: {},
       best_by_service: {},
@@ -93,7 +127,7 @@ export class QuoteState {
       summary: '',
     };
     for (const service of SERVICES) {
-      const offers = this.offers[service];
+      const offers = this.currentOffers(service);
       if (!offers.length) continue;
       const available = offers.filter((o) => o.availability?.status !== 'closed');
       const unavailable = offers.filter((o) => o.availability?.status === 'closed');
@@ -112,28 +146,34 @@ export class QuoteState {
         unavailable: unavailable.map((o) => ({
           vendor: o.vendor,
           total: o.total,
+          status: o.availability?.status,
+          weekday_name: o.availability?.weekday_name,
           next_available: o.availability?.next_available,
-          reason: `${o.availability?.weekday_name || 'that day'}: ${o.availability?.status}`,
+          reason: `${o.availability?.weekday_name || 'that day'}: ${o.availability?.status === 'closed' ? 'closed' : o.availability?.status}`,
         })),
       };
       if (best) {
         out.best_by_service[service] = best;
-        out.recommended_total = Math.round((out.recommended_total + best.total) * 100) / 100;
+        out.recommended_total = round2(out.recommended_total + best.total);
       }
       const firstTotals = available.map((o) => (o.history?.[0]?.total ?? o.total));
-      if (firstTotals.length) out.first_quotes_total = Math.round((out.first_quotes_total + Math.min(...firstTotals)) * 100) / 100;
+      if (firstTotals.length) out.first_quotes_total = round2(out.first_quotes_total + Math.min(...firstTotals));
     }
     const services = Object.keys(out.best_by_service);
     if (services.length) {
-      const parts = services.map((s) => `${out.best_by_service[s].vendor} $${out.best_by_service[s].total}`);
+      const parts = services.map((s) => `${s}: ${out.best_by_service[s].vendor} $${out.best_by_service[s].total}`);
       out.summary = `Best per service: ${parts.join(' · ')}. Recommended total $${out.recommended_total}`
-        + (out.budget ? ` against a $${out.budget} budget (${out.recommended_total <= out.budget ? 'under' : 'over'} by $${Math.abs(Math.round((out.budget - out.recommended_total) * 100) / 100)}).` : '.');
+        + (out.budget ? ` against a $${out.budget} budget (${out.recommended_total <= out.budget ? 'under' : 'over'} by $${Math.abs(round2(out.budget - out.recommended_total))}).` : '.');
       out.verdict = out.budget
-        ? (out.recommended_total <= out.budget ? 'under_budget' : 'over_budget')
+        ? (out.recommended_total <= out.budget ? 'within_budget' : 'over_budget')
         : 'no_budget';
+      out.over_by = out.budget ? Math.max(0, round2(out.recommended_total - out.budget)) : 0;
+      out.under_by = out.budget ? Math.max(0, round2(out.budget - out.recommended_total)) : 0;
     } else {
       out.summary = 'No vendor agent has quoted yet.';
       out.verdict = 'no_offers';
+      out.over_by = 0;
+      out.under_by = 0;
     }
     return out;
   }
@@ -141,7 +181,7 @@ export class QuoteState {
   reserve({ quote_id, date, name }) {
     let found = null;
     for (const service of SERVICES) {
-      const offer = this.offers[service].find((o) => o.quote_id === quote_id);
+      const offer = this.currentOffers(service).find((o) => o.quote_id === quote_id);
       if (offer) found = offer;
     }
     if (!found) return { ok: false, reason: `no quote with id ${quote_id}` };
@@ -149,10 +189,13 @@ export class QuoteState {
       return { ok: false, reason: `${found.vendor} cannot serve ${date}; ask for its next available date.` };
     }
     if (!name || !String(name).trim()) return { ok: false, reason: 'a name is needed for the reservation' };
+    const already = this.holdsByQuote().get(quote_id);
+    if (already) return { ok: true, already: true, reservation: already };
     const code = `HL-${Math.random().toString(36).slice(2, 6).toUpperCase()}${new Date().getDate().toString().padStart(2, '0')}`;
     const reservation = {
       code,
       quote_id,
+      request_id: this.requestId,
       vendor: found.vendor,
       service: found.service,
       date,

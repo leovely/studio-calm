@@ -9,7 +9,20 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 
-const money = (n) => (typeof n === 'number' ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : '—');
+// Two decimals always, so $140.8 and $140.80 never sit in the same table.
+const money = (n) => (typeof n === 'number'
+  ? `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  : '—');
+
+const cap = (word) => String(word || '').charAt(0).toUpperCase() + String(word || '').slice(1);
+
+/** 2026-12-19 → Sat 19 Dec 2026 (a date a visitor reads, not an ISO string). */
+function prettyDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return iso || '—';
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
 
 function json(value, max = 260) {
   let text;
@@ -69,6 +82,7 @@ export function createUi() {
 
   const ui = {
     transcript,
+    simulation: true,
 
     clear() {
       transcript.innerHTML = '';
@@ -97,6 +111,27 @@ export function createUi() {
           <div class="bubble">${esc(text).replace(/\n/g, '<br>')}</div>
           ${note ? `<p class="note">${esc(note)}</p>` : ''}
         </div>`);
+      ui.scroll();
+    },
+
+    /** A short system line in the transcript (empty input, reset, and so on). */
+    notice(text) {
+      transcript.insertAdjacentHTML('beforeend', `
+        <div class="msg notice"><div class="bubble">${esc(text)}</div></div>`);
+      ui.scroll();
+    },
+
+    /** A button inside the transcript that re-runs the visitor's last request. */
+    retryButton(label, onClick) {
+      const row = document.createElement('div');
+      row.className = 'msg retry';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ghost retry-btn';
+      btn.textContent = label;
+      btn.onclick = onClick;
+      row.append(btn);
+      transcript.append(row);
       ui.scroll();
     },
 
@@ -145,75 +180,109 @@ export function createUi() {
     },
 
     renderBrief(brief = {}) {
+      const size = brief.bedrooms === 0 ? 'studio'
+        : (brief.bedrooms !== undefined && brief.bedrooms !== null ? `${brief.bedrooms} bed` : 'not stated');
+      const stairs = brief.stairs_flights === 0 ? 'ground floor'
+        : (brief.stairs_flights !== undefined && brief.stairs_flights !== null
+          ? `${brief.stairs_flights} flights of stairs` : 'not stated');
+      const payment = brief.cash_ready === true ? 'cash'
+        : brief.cash_ready === false ? 'card' : 'not stated';
+      const dates = brief.date_flexible === true ? 'flexible'
+        : brief.date_flexible === false ? 'fixed' : 'not stated';
+      const negotiation = brief.cash_ready === true || brief.date_flexible === true
+        ? 'on — the counter-offer round runs'
+        : 'off — cash payment or a flexible date unlocks it';
+      const date = brief.date || brief.move_date || brief.clean_date || brief.repair_date || '';
       $('#briefCard').innerHTML = `
         <h2>Your brief</h2>
         <dl class="facts">
-          <dt>Services</dt><dd>${brief.services?.length ? brief.services.map((s) => `<span class="chip">${esc(s)}</span>`).join(' ') : '<span class="muted">not set</span>'}</dd>
-          <dt>Date</dt><dd>${esc(brief.date || brief.move_date || '—')}</dd>
-          <dt>Size</dt><dd>${brief.bedrooms ?? '—'} bed · ${brief.stairs_flights ?? 0} flights</dd>
-          <dt>Budget</dt><dd>${brief.budget_total ? money(brief.budget_total) : '—'}</dd>
-          <dt>Flexibility</dt><dd>${brief.cash_ready ? 'cash' : 'card'}${brief.date_flexible ? ' · flexible date' : ''}</dd>
+          <dt>Services</dt><dd>${brief.services?.length ? brief.services.map((s) => `<span class="chip">${esc(cap(s))}</span>`).join(' ') : '<span class="muted-inline">not stated</span>'}</dd>
+          <dt>Date</dt><dd>${date ? `<span title="${esc(date)}">${esc(prettyDate(date))}</span>` : '<span class="muted-inline">not stated</span>'}</dd>
+          <dt>Size</dt><dd>${esc(size)}</dd>
+          <dt>Stairs</dt><dd>${esc(stairs)}</dd>
+          <dt>Budget</dt><dd>${brief.budget_total ? money(brief.budget_total) : '<span class="muted-inline">not stated</span>'}</dd>
+          <dt>Payment</dt><dd>${esc(payment)}</dd>
+          <dt>Dates</dt><dd>${esc(dates)}</dd>
+          <dt>Negotiation</dt><dd class="${negotiation.startsWith('off') ? 'muted-inline' : ''}">${esc(negotiation)}</dd>
         </dl>`;
     },
 
-    renderComparison(ranking) {
+    renderComparison(ranking, { holds = [] } = {}) {
       const target = $('#comparison');
+      const reserve = $('#reserve');
       if (!ranking || !ranking.best_by_service || !Object.keys(ranking.best_by_service).length) {
-        target.innerHTML = '<p class="muted">Vendor quotes will appear here, ranked.</p>';
+        target.innerHTML = ranking?.verdict === 'no_offers'
+          ? '<p class="muted">No vendor quote to compare yet. Give me a service and a date and each vendor agent returns its own price.</p>'
+          : '<p class="muted">Vendor quotes will appear here, ranked.</p>';
+        if (reserve) reserve.innerHTML = '';
         return;
       }
       const rows = [];
-      for (const [service, best] of Object.entries(ranking.best_by_service)) {
-        for (const offer of ranking.services[service].ranked) {
-          const isBest = offer.quote_id === best.quote_id;
+      for (const [service, entry] of Object.entries(ranking.services)) {
+        const best = ranking.best_by_service?.[service] || null;
+        for (const offer of entry.ranked) {
+          const isBest = best && offer.quote_id === best.quote_id;
           rows.push(`
             <tr class="${isBest ? 'best' : ''}">
-              <td>${esc(service)}</td>
-              <td>${esc(offer.vendor)}${isBest ? '<span class="tag">best</span>' : ''}</td>
+              <td class="svc">${esc(cap(service))}</td>
+              <td class="vendor">${esc(offer.vendor)}${isBest ? '<span class="tag">best</span>' : ''}</td>
               <td class="num">${money(offer.total)}</td>
-              <td>${offer.rating ? `${offer.rating}★` : '—'}</td>
-              <td>${offer.counter_offer ? 'counter' : 'first'}</td>
+              <td class="c-rating">${offer.rating ? `${offer.rating}★` : '—'}</td>
+              <td class="c-round">${offer.counter_offer ? 'counter' : 'first'}</td>
               <td class="num">${offer.score}</td>
             </tr>`);
         }
-        for (const off of ranking.services[service].unavailable || []) {
+        for (const off of entry.unavailable || []) {
           rows.push(`
             <tr class="out">
-              <td>${esc(service)}</td>
-              <td>${esc(off.vendor)}</td>
-              <td class="num">${money(off.total)}</td>
-              <td colspan="2">${esc(off.reason)}</td>
+              <td class="svc">${esc(cap(service))}</td>
+              <td class="vendor">${esc(off.vendor)}</td>
               <td class="num">—</td>
+              <td class="reason" colspan="3">${esc(off.reason)}${off.next_available ? ` · next available ${esc(prettyDate(off.next_available))}` : ''}</td>
             </tr>`);
         }
       }
+      const budget = ranking.budget;
+      const over = budget ? Math.round((ranking.recommended_total - budget) * 100) / 100 : 0;
       target.innerHTML = `
-        <table class="compare">
-          <thead><tr><th>Service</th><th>Vendor</th><th>Total</th><th>Rating</th><th>Round</th><th>Score</th></tr></thead>
-          <tbody>${rows.join('')}</tbody>
-        </table>
+        <div class="compare-wrap">
+          <table class="compare">
+            <thead><tr><th>Service</th><th>Vendor</th><th class="num">Total</th><th class="c-rating">Rating</th><th class="c-round">Round</th><th class="num">Score</th></tr></thead>
+            <tbody>${rows.join('')}</tbody>
+          </table>
+        </div>
         <p class="total">
-          Recommended total <strong>${money(ranking.recommended_total)}</strong>
-          ${ranking.budget ? `of a ${money(ranking.budget)} budget` : ''}
+          ${over > 0 ? 'Best available' : 'Recommended total'} <strong>${money(ranking.recommended_total)}</strong>
+          ${budget ? `of a ${money(budget)} budget` : ''}
+          ${budget && over > 0 ? `<span class="over">· ${money(over)} over budget</span>` : ''}
+          ${budget && over <= 0 ? `<span class="under">· ${money(Math.abs(over))} to spare</span>` : ''}
           ${ranking.first_quotes_total && ranking.first_quotes_total !== ranking.recommended_total
-            ? `<span class="muted"> · first quotes ${money(ranking.first_quotes_total)}</span>` : ''}
-        </p>`;
-      if (ranking.best_by_service) ui.attachReserveButtons(ranking);
+            ? `<span class="muted"> · before negotiation ${money(ranking.first_quotes_total)}</span>` : ''}
+        </p>
+        <p class="legend">Score = 45 price · 30 can it serve your date · 25 rating</p>`;
+      ui.attachReserveButtons(ranking, holds);
     },
 
-    attachReserveButtons(ranking) {
+    attachReserveButtons(ranking, holds = []) {
       const target = $('#reserve');
       const entries = Object.entries(ranking.best_by_service || {});
       if (!entries.length) { target.innerHTML = ''; return; }
+      const held = new Map(holds.map((r) => [r.quote_id, r]));
       target.innerHTML = `
         <h2>Hold a slot</h2>
-        <p class="muted">Reserving asks the page for confirmation, then returns a hold code. Nothing is paid.</p>
+        <p class="muted">A hold asks the page for confirmation first, then returns a hold code. Nothing is paid, and one quote can hold only once.</p>
         <label class="field">Name <input id="reserveName" type="text" placeholder="Your name" autocomplete="name"></label>
         <div class="reserve-list">
-          ${entries.map(([service, best]) => `
-            <button class="reserve-btn" data-quote="${esc(best.quote_id)}" data-date="${esc(best.availability?.date || '')}" data-vendor="${esc(best.vendor)}">
-              Hold ${esc(service)}: ${esc(best.vendor)} ${money(best.total)} · ${esc(best.availability?.date || '')}
-            </button>`).join('')}
+          ${entries.map(([service, best]) => {
+            const already = held.get(best.quote_id);
+            const date = best.availability?.date || '';
+            return `
+            <button class="reserve-btn" data-quote="${esc(best.quote_id)}" data-date="${esc(date)}" data-vendor="${esc(best.vendor)}" ${already ? 'disabled' : ''}>
+              ${already
+                ? `Held · ${esc(already.code)} — ${esc(cap(service))}, ${esc(best.vendor)}, ${money(best.total)}${date ? ` · ${esc(prettyDate(date))}` : ''}`
+                : `Hold ${esc(cap(service))}: ${esc(best.vendor)} ${money(best.total)}${date ? ` · ${esc(prettyDate(date))}` : ''}`}
+            </button>`;
+          }).join('')}
         </div>`;
       target.querySelectorAll('.reserve-btn').forEach((btn) => {
         btn.onclick = () => ui.onReserve?.({
@@ -231,7 +300,7 @@ export function createUi() {
         ? `<h2>Reservations</h2>${list.map((r) => `
             <div class="reservation">
               <strong>${esc(r.code)}</strong>
-              <span>${esc(r.vendor)} · ${esc(r.service)} · ${esc(r.date)} · ${money(r.total)}</span>
+              <span>${esc(r.vendor)} · ${esc(cap(r.service))} · ${esc(prettyDate(r.date))} · ${money(r.total)}</span>
               <span class="muted">${esc(r.name)} · demo hold, nothing paid</span>
             </div>`).join('')}`
         : '<h2>Reservations</h2><p class="muted">No holds yet.</p>';
@@ -257,11 +326,15 @@ export function createUi() {
         <p><strong>${esc(info.label || info.name)}</strong> is a separate agent site at
         <code>${esc(info.base)}</code>.</p>
         <p>To ${esc(info.purpose || 'ask for a quote')}, this page will send it the request text below.
-        Its agent then runs in <em>your</em> browser, on your model and key. The vendor never receives your
+        Its agent then runs in <em>your</em> browser${ui.simulation
+          ? ' (in simulation mode it needs no model key)'
+          : ', on your model and key'}. The vendor never receives your
         key, your chat, or your other offers.</p>
         ${info.preview ? `<blockquote>${esc(info.preview)}</blockquote>` : ''}
         <p class="muted">Origin: ${esc(info.origin)}</p>
-        <label class="remember"><input type="checkbox" data-remember> Allow this origin for the rest of this visit</label>`;
+        <label class="remember"><input type="checkbox" data-remember> Allow every vendor site on this origin for the rest of this visit</label>
+        <p class="muted small">All six demo vendors sit on this one origin, so ticking this box means the dialog
+        will not appear for the other five. Leave it clear to approve each site on its own.</p>`;
       return modal({
         title: 'Contact another agent site?',
         body,

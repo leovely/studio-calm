@@ -183,6 +183,11 @@ export function computeQuote(card, args = {}, opts = {}) {
     }
   }
   total = money(total - discountTotal);
+  if (discounts.length) {
+    /* Each discount is also a breakdown line, so the printed lines always add up to
+       the total: subtotal + adjustments − discounts = total. */
+    for (const d of discounts) breakdown.push({ label: d.label, amount: d.amount });
+  }
 
   const revision = args.counter_offer ? 2 : 1;
   const quoteId = [
@@ -205,6 +210,7 @@ export function computeQuote(card, args = {}, opts = {}) {
     counter_offer: Boolean(args.counter_offer),
     total,
     subtotal,
+    discount_total: discountTotal,
     breakdown,
     discounts,
     availability: avail,
