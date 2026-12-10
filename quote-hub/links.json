@@ -3,8 +3,11 @@
   "networks": {
     "quote_concierge": {
       "brightmove": "https://leovely.github.io/studio-calm/quote-hub/vendors/brightmove/brightmove_moving",
+      "dockside": "https://leovely.github.io/studio-calm/quote-hub/vendors/dockside/dockside_moving",
       "clearcut": "https://leovely.github.io/studio-calm/quote-hub/vendors/clearcut/clearcut_cleaning",
-      "fixwell": "https://leovely.github.io/studio-calm/quote-hub/vendors/fixwell/fixwell_hands"
+      "freshlinen": "https://leovely.github.io/studio-calm/quote-hub/vendors/freshlinen/freshlinen_cleaning",
+      "fixwell": "https://leovely.github.io/studio-calm/quote-hub/vendors/fixwell/fixwell_hands",
+      "quayfix": "https://leovely.github.io/studio-calm/quote-hub/vendors/quayfix/quayfix_hands"
     }
   }
 }

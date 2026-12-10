@@ -99,9 +99,11 @@ export class QuoteState {
       const unavailable = offers.filter((o) => o.availability?.status === 'closed');
       const minTotal = available.length ? Math.min(...available.map((o) => o.total)) : 0;
       const ranked = available.map((o) => {
-        const priceScore = minTotal ? 60 * (minTotal / o.total) : 0;
-        const dateScore = 25;
-        const ratingScore = Math.min(15, Math.max(0, (o.rating - 4) * 15));
+        // 45 price · 30 can it serve your date · 25 rating, so a much cheaper crew
+        // with a much weaker record does not win on price alone.
+        const priceScore = minTotal ? 45 * (minTotal / o.total) : 0;
+        const dateScore = 30;
+        const ratingScore = Math.min(25, Math.max(0, (o.rating - 4) * 25));
         return { ...pick(o), score: Math.round((priceScore + dateScore + ratingScore) * 10) / 10 };
       }).sort((a, b) => b.score - a.score || a.total - b.total);
       const best = ranked[0] || null;

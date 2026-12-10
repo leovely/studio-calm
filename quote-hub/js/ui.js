@@ -18,29 +18,54 @@ function json(value, max = 260) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
+let consentQueue = Promise.resolve();
+
+/**
+ * A modal built fresh for every question. Two cards can be pending at once (three
+ * brokers may reach three sites together), and a reused element would answer the
+ * wrong one, so each question gets its own dialog.
+ */
+function modal({ title, body, okLabel = 'OK', cancelLabel = 'Cancel', onAnswer }) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'dialog';
+  dialog.innerHTML = `
+    <h2></h2>
+    <div class="modal-body"></div>
+    <div class="dialog-actions">
+      <button type="button" data-answer="ok"></button>
+      <button type="button" data-answer="no" class="ghost"></button>
+    </div>`;
+  dialog.querySelector('h2').textContent = title;
+  dialog.querySelector('.modal-body').innerHTML = body;
+  dialog.querySelector('[data-answer="ok"]').textContent = okLabel;
+  dialog.querySelector('[data-answer="no"]').textContent = cancelLabel;
+  document.body.append(dialog);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const settle = (value) => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    dialog.querySelectorAll('[data-answer]').forEach((btn) => {
+      btn.onclick = () => {
+        const answer = btn.dataset.answer;
+        const value = onAnswer ? onAnswer(answer === 'ok', dialog) : answer === 'ok';
+        settle(value);
+      };
+    });
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); settle(false); });
+    dialog.showModal();
+  });
+}
+
 export function createUi() {
   const transcript = $('#transcript');
   const activity = $('#activity');
   const originsList = $('#origins');
-
-  const showDialog = (dialog) => new Promise((resolve) => {
-    const finish = (value) => {
-      dialog.close();
-      dialog.removeEventListener('close', onClose);
-      resolve(value);
-    };
-    const onClose = () => resolve(dialog.returnValue === 'ok');
-    dialog.addEventListener('close', onClose, { once: true });
-    dialog.returnValue = '';
-    dialog.showModal();
-    dialog.querySelector('[data-answer]')?.focus();
-    dialog.querySelectorAll('[data-answer]').forEach((btn) => {
-      btn.onclick = () => {
-        dialog.returnValue = btn.dataset.answer;
-        finish(btn.dataset.answer === 'ok');
-      };
-    });
-  });
 
   const ui = {
     transcript,
@@ -213,26 +238,50 @@ export function createUi() {
     },
 
     consent(info) {
-      const dialog = $('#consentDialog');
-      $('#consentBody').innerHTML = `
+      // One card at a time: several brokers may reach different vendor sites at
+      // once, and each contact gets its own approval.
+      const run = () => ui.consentNow(info);
+      consentQueue = consentQueue.then(run, run);
+      return consentQueue;
+    },
+
+    rememberedOrigins: new Set(),
+
+    rememberOrigin(origin) {
+      ui.rememberedOrigins.add(origin);
+    },
+
+    consentNow(info) {
+      if (ui.rememberedOrigins.has(info.origin)) return { allow: true, rememberOrigin: true };
+      const body = `
         <p><strong>${esc(info.label || info.name)}</strong> is a separate agent site at
         <code>${esc(info.base)}</code>.</p>
         <p>To ${esc(info.purpose || 'ask for a quote')}, this page will send it the request text below.
-        Its agent then runs in <em>your</em> browser, on your model and key. The vendor never receives your key,
-        your chat, or your other offers.</p>
+        Its agent then runs in <em>your</em> browser, on your model and key. The vendor never receives your
+        key, your chat, or your other offers.</p>
         ${info.preview ? `<blockquote>${esc(info.preview)}</blockquote>` : ''}
-        <p class="muted">Origin: ${esc(info.origin)}</p>`;
-      return showDialog(dialog);
+        <p class="muted">Origin: ${esc(info.origin)}</p>
+        <label class="remember"><input type="checkbox" data-remember> Allow this origin for the rest of this visit</label>`;
+      return modal({
+        title: 'Contact another agent site?',
+        body,
+        okLabel: 'Allow this contact',
+        cancelLabel: 'Do not contact',
+        onAnswer: (allow, dialog) => {
+          const rememberOrigin = allow && Boolean(dialog.querySelector('[data-remember]')?.checked);
+          if (rememberOrigin) ui.rememberedOrigins.add(info.origin);
+          return { allow, rememberOrigin };
+        },
+      });
     },
 
     confirm({ action, effect, args, destination, description }) {
-      const dialog = $('#confirmDialog');
-      $('#confirmBody').innerHTML = `
+      const body = `
         <p><strong>${esc(action)}</strong> <span class="effect">${esc(effect)}</span></p>
         <p>${esc(description || 'This changes something that cannot be undone by the page.')}</p>
         <p class="muted">Destination: ${esc(destination || 'this page')}</p>
         <pre>${esc(JSON.stringify(args, null, 2))}</pre>`;
-      return showDialog(dialog);
+      return modal({ title: 'Confirm this action', body, okLabel: 'Confirm', cancelLabel: 'Cancel' });
     },
   };
 

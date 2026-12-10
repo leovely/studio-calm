@@ -28,7 +28,7 @@ export class PeerLoader {
     this.consented = new Set();
   }
 
-  async load(url, { purpose = 'ask for a quote', preview = '' } = {}) {
+  async load(url, { purpose = 'ask for a quote', preview = '', label: givenLabel = '' } = {}) {
     const { origin, base, name, protocol } = splitPeerUrl(url);
     if (protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)) {
       throw new NetworkError('insecure_peer', 'peer agent sites must use HTTPS');
@@ -41,7 +41,7 @@ export class PeerLoader {
     if (this.cache.has(key)) return this.cache.get(key);
 
     if (!this.consented.has(base)) {
-      const label = this.manifest?.link_labels?.[name] || name;
+      const label = givenLabel || this.manifest?.link_labels?.[name] || name;
       this.onEvent({ kind: 'consent', label: `Contacting ${label}`, detail: `${base} — ${policy.reason}` });
       const agreed = await this.consent({ origin, base, name, url, purpose, preview, label });
       if (!agreed) throw new NetworkError('consent_declined', `The visitor declined to contact ${label}.`);

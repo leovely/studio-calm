@@ -17,13 +17,23 @@ import { parseBrief } from './brief.js';
 
 export class Budgets {
   constructor(overrides = {}) {
-    this.maxSteps = 28;
+    this.maxSteps = 80;
     this.maxDepth = 4;
-    this.maxPeerCalls = 12;
-    this.maxMs = 150000;
-    this.maxToolCallsPerAgent = 10;
+    this.maxPeerCalls = 24;
+    this.maxMs = 180000;
+    this.maxToolCallsPerAgent = 12;
     Object.assign(this, overrides);
   }
+}
+
+/** The network's own max_steps applies, but never above the runtime's ceiling. */
+export function budgetsFor(network, overrides = {}) {
+  const declared = Number(network?.max_steps);
+  const budgets = new Budgets(overrides);
+  if (Number.isFinite(declared) && declared > 0 && overrides.maxSteps === undefined) {
+    budgets.maxSteps = Math.min(declared, 120);
+  }
+  return budgets;
 }
 
 const shortJson = (value, n = 240) => {
@@ -52,7 +62,7 @@ export class Session {
     this.ui = ui;
     this.mode = mode;
     this.llm = llm;
-    this.budgets = new Budgets(budgets);
+    this.budgets = budgetsFor(network, budgets);
     this.onEvent = onEvent || (() => {});
     this.events = [];
     this.steps = 0;
@@ -60,9 +70,20 @@ export class Session {
     this.startedAt = Date.now();
     this.origins = new Set();
     this.receipts = [];
+    this.rememberedOrigins = new Set();
     this.loader = new PeerLoader({
       manifest,
-      consent: (info) => ui.consent(info),
+      consent: async (info) => {
+        if (this.rememberedOrigins.has(info.origin) || ui.rememberedOrigins?.has(info.origin)) {
+          this.emit('consent', `Approval reused for ${info.origin}`, 'The visitor allowed this origin for the rest of the visit.');
+          return true;
+        }
+        const answer = await ui.consent(info);
+        const allow = typeof answer === 'object' ? Boolean(answer.allow) : Boolean(answer);
+        const remember = typeof answer === 'object' ? Boolean(answer.rememberOrigin) : false;
+        if (allow && remember) this.rememberedOrigins.add(info.origin);
+        return allow;
+      },
       onEvent: (e) => this.emit(e.kind, e.label, e.detail, e),
     });
   }
@@ -142,17 +163,18 @@ export class Session {
     const result = this.mode === 'llm'
       ? await this.runAgentWithModel(agent, args, ctx)
       : await this.runAgentScripted(agent, args, ctx);
-    if (result?.text) this.emit('reply', `${agentName} answered`, result.text.slice(0, 400), { agent: agentName });
+    const isFront = ctx.kind !== 'peer' && agentName === this.entry.front_man;
+    if (result?.text && !isFront) this.emit('reply', `${agentName} answered`, result.text.slice(0, 400), { agent: agentName });
     return result;
   }
 
   async runAgentScripted(agent, args, ctx) {
     if (ctx.kind === 'peer') return this.scriptedVendorAgent(agent, args, ctx);
+    if (agent.name === this.entry.front_man) return this.scriptedConcierge(agent, args, ctx);
     const role = roleOf(agent);
     if (role === 'analyst') return this.scriptedAnalyst(agent, args, ctx);
     if (role === 'broker') return this.scriptedBroker(agent, args, ctx);
     if (role === 'comparator') return this.scriptedComparator(agent, args, ctx);
-    if (agent.name === this.entry.front_man) return this.scriptedConcierge(agent, args, ctx);
     throw new NetworkError('unsupported_agent',
       `The simulation planner has no routine for ${agent.name}. Add a model key to run it with an LLM.`);
   }
@@ -197,7 +219,9 @@ export class Session {
   }
 
   subAgent(ctx, role) {
-    const found = (ctx.networkDoc || this.network).tools.find((a) => roleOf(a) === role);
+    const front = (ctx.kind === 'peer' ? ctx.peer.entry.front_man : this.entry.front_man);
+    const found = (ctx.networkDoc || this.network).tools
+      .find((a) => a.name !== front && roleOf(a) === role);
     if (!found) throw new NetworkError('missing_agent', `This network has no ${role} agent`);
     return found.name;
   }
@@ -278,23 +302,34 @@ export class Session {
   }
 
   async scriptedBroker(agent, args, ctx) {
-    const peerTool = (agent.tools || []).map((ref) => this.resolve(ctx, ref)).find((t) => t.kind === 'peer');
-    if (!peerTool) throw new NetworkError('no_partner', `${agent.name} has no partner network to call`);
-    const quote = await this.invokePeer(peerTool, {
-      brief: args.brief || {},
-      counter_offer: Boolean(args.counter_offer),
-      cash_ready: Boolean(args.cash_ready),
-      date_flexible: Boolean(args.date_flexible),
-    }, { ...ctx, depth: ctx.depth + 1 });
+    const tools = (agent.tools || []).map((ref) => this.resolve(ctx, ref));
+    const partners = tools.filter((t) => t.kind === 'peer');
+    if (!partners.length) throw new NetworkError('no_partner', `${agent.name} has no partner network to call`);
+    const recordRef = tools.find((t) => t.kind === 'action' && t.name === 'record_offer');
 
-    const recordRef = (agent.tools || []).map((ref) => this.resolve(ctx, ref)).find((t) => t.kind === 'action' && t.name === 'record_offer');
-    if (recordRef && quote?.ok) {
-      await this.callSiteAction('record_offer', { offer: quote, broker: agent.name }, ctx, agent);
+    const lines = [];
+    const quotes = [];
+    for (const peer of partners) {
+      try {
+        const quote = await this.invokePeer(peer, {
+          brief: args.brief || {},
+          counter_offer: Boolean(args.counter_offer),
+          cash_ready: Boolean(args.cash_ready),
+          date_flexible: Boolean(args.date_flexible),
+        }, { ...ctx, depth: ctx.depth + 1 });
+        quotes.push(quote);
+        if (recordRef && quote?.ok) {
+          await this.callSiteAction('record_offer', { offer: quote, broker: agent.name }, ctx, agent);
+        }
+        lines.push(quote?.ok
+          ? `${quote.vendor}: $${quote.total} (${quote.availability?.status || 'unknown'})${quote.counter_offer ? ' after counter-offer' : ''}`
+          : `${peer.label || peer.url}: no quote — ${quote?.reason || 'unavailable'}`);
+      } catch (err) {
+        lines.push(`${peer.label || peer.url}: unreachable — ${err.message}`);
+        this.emit('error', `${agent.name}: ${peer.label || peer.url} unreachable`, err.message);
+      }
     }
-    const head = quote?.ok
-      ? `${quote.vendor}: $${quote.total} (${quote.availability?.status || 'unknown'})${quote.counter_offer ? ' after counter-offer' : ''}`
-      : `${peerTool.label || peerTool.url}: no quote — ${quote?.reason || 'unavailable'}`;
-    return { text: head, quote };
+    return { text: lines.join(' · '), quote: quotes.find((q) => q?.ok), quotes };
   }
 
   async scriptedComparator(agent, args, ctx) {
@@ -479,6 +514,7 @@ export class Session {
       throw new NetworkError('peer_budget', `Execution stopped: more than ${this.budgets.maxPeerCalls} partner calls.`);
     }
     const peer = await this.loader.load(tool.url, {
+      label: tool.label,
       purpose: `ask ${tool.label || tool.name} for a quote`,
       preview: shortJson(args.brief || args, 140),
     });

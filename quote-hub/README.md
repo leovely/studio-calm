@@ -10,6 +10,7 @@ with the flexibility you allow, and everything lands in one table with a recomme
 
 - **Live site:** <https://leovely.github.io/studio-calm/quote-hub/>
 - **Conformance check (runs in your browser):** <https://leovely.github.io/studio-calm/quote-hub/spec-check.html>
+- **Code:** this folder — `agentic-quote-hub/` is the project name; the demo currently runs from the `quote-hub/` folder of the `studio-calm` repository while its own public repository is being set up. To move it, run `python3 tools/set_base.py <new base URL>` and push.
 - Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) against
   [MVP Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 
@@ -93,7 +94,7 @@ each vendor's published agent network and runs it locally, after you agree to th
 | §3.1 Run the agent loop (tool calls, delegation, bounded history) | `js/engine.js` (`runAgent`, `runAgentWithModel`, `runAgentScripted`) |
 | §3.1 Local site actions with schema, effect, confirmation | `site-actions.js`, `Session.callSiteAction` |
 | §3.1 Report outcomes accurately; no retry of an unknown write | `callSiteAction` marks a thrown handler `unknown` and returns it without retrying |
-| §3.1 Bound execution | `Budgets`: 28 steps, depth 4, 12 peer calls, 150 s, 10 tool calls per agent; failures are visible |
+| §3.1 Bound execution | `Budgets`: the network's `max_steps` (80 here) capped at 120, depth 4, 24 peer calls, 180 s, 12 tool calls per agent; failures are visible |
 | §3.2 Peer protocol: URL = site base + network name, exact manifest match, fail closed | `js/peers.js` (`splitPeerUrl`, `PeerLoader.load`) |
 | §3.2 Consent before third-party contact, per origin | `PeerLoader` + consent dialog (origin, purpose, request preview) |
 | §3.2 Peer runs locally on the caller's router | `Session.invokePeer` runs the peer's front agent in the same session |

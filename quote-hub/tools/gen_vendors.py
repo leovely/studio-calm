@@ -671,6 +671,7 @@ def main():
             .replace("__SLUG__", slug)
             .replace("__CALLER_ORIGINS__", json.dumps(CALLER_ORIGINS)),
             encoding="utf-8")
+        (d / "bridge" / "bridge-host.js").write_text(BRIDGE_HOST_JS, encoding="utf-8")
         (d / "bridge" / "quote-engine.js").write_text(
             (pathlib.Path(__file__).parent / "templates" / "quote-engine.js").read_text(encoding="utf-8"),
             encoding="utf-8")
