@@ -271,14 +271,14 @@ window.DraftBlitz = window.DraftBlitz || {};
 
       var roster = el('cardRoster');
       roster.innerHTML = '';
-      run.roster.slice(0, 10).forEach(function (op) {
+      run.roster.slice(-5).forEach(function (op) {
         var chip = make('i', '', UI.escape(op.name.split(' ').pop().toUpperCase()));
         chip.style.setProperty('--rc', list.roles[op.role].color);
         roster.appendChild(chip);
       });
 
       el('shareText').textContent =
-        'I drafted ' + run.roster.length + ' operatives and scored ' + run.score.toLocaleString('en-US') +
+        'I drafted ' + run.picks + ' operatives and scored ' + run.score.toLocaleString('en-US') +
         ' in 30 seconds on Skyline Draft Blitz (' + run.tier.name + '). ' +
         'Beat me at the Cloud9 \u00d7 JetBrains booth. ' + DB.config.share.hashtag;
 
