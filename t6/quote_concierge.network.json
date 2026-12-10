@@ -1,0 +1,177 @@
+{
+  "metadata": {
+    "description": "Harborline Home Desk — a personal concierge agent that negotiates with independent home-service vendor agents (movers, cleaners, handywork) in your browser and returns a ranked quote comparison.",
+    "sample_queries": [
+      "I'm moving into a one-bedroom flat on the 4th floor next Saturday and need movers, an end-of-lease clean and someone to mount two shelves. Budget around $600.",
+      "Can you get me three quotes for a 2-bedroom move with packing, and push them on price?",
+      "What is the cheapest option that can still come this week?",
+      "Book the recommended mover for the morning of my move date.",
+      "Can you arrange a haircut and a plumber?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 28,
+  "cruse": {
+    "version": 1
+  },
+  "link_labels": {
+    "brightmove": "BrightMove Movers",
+    "clearcut": "ClearCut Cleaning",
+    "fixwell": "FixWell Handywork"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "Harborline Home Desk",
+      "grounding_rules": "\nFacts come only from tool results and from this conversation.\nEvery price, slot and policy comes from a vendor agent's tool result. Never invent a price, a date, an availability or a discount.\nIf a result does not contain a fact, say you do not know.\nWhen you ask a vendor agent for a quote, pass the visitor's brief as structured arguments, not as free text.\nA vendor agent returns one quote. To counter an offer, call the same vendor agent again with counter_offer: true and the flexibility the visitor accepts; report the new quote and the difference.\nNever claim a quote is reserved until website_reserve_slot has returned a reservation code.\nDo not ask for payment card details. This site takes no payment.\nReport an unreachable vendor agent as unreachable and continue with the others.\n",
+      "not_supported": "\nThis site does not process payments, run background checks on vendors, arrange insurance, or contact any service that has no agent network. It books only what a vendor agent quotes.\n"
+    }
+  },
+  "tools": [
+    {
+      "name": "concierge",
+      "function": {
+        "description": "The visitor's own personal concierge: understands the home-service request, briefs specialist brokers, collects vendor quotes, asks for counter-offers within budget, and returns a ranked comparison with a recommendation.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The visitor's request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the concierge on the Harborline Home Desk, a website that holds no inventory of its own. You act for the visitor, never for the vendors.\nWork in this order:\n1. Call website_get_project_state to see what the page already knows.\n2. Call brief_analyst with the visitor's request so the brief is structured (services, date, rooms, stairs, budget, notes).\n3. Call each broker that the brief needs: move_broker, clean_broker, repair_broker. Give each broker the structured brief fields it needs.\n4. If a quote is above the visitor's budget for that service, call that broker again with counter_offer true and the flexibility the visitor agrees to (cash payment, a flexible date).\n5. Call comparator to rank the collected offers, then tell the visitor the recommended option per service, the price difference, and the trade-offs. The page shows the same table.\n6. Reserve only after the visitor names an option. website_reserve_slot is irreversible and the visitor confirms it in a dialog.\nAnswer in the visitor's language. Be brief: one short paragraph plus the recommendation.",
+      "tools": [
+        "brief_analyst",
+        "move_broker",
+        "clean_broker",
+        "repair_broker",
+        "comparator",
+        "website_get_project_state",
+        "website_set_project_brief",
+        "website_reserve_slot"
+      ]
+    },
+    {
+      "name": "brief_analyst",
+      "function": {
+        "description": "Turns the visitor's plain-language request into a structured service brief (services, date, property size, stairs, budget, constraints) and stores it on the page.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The visitor's request in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the brief analyst. Read the visitor's request and website_get_project_state, then call website_set_project_brief with the structured fields you can support: services (any of move, clean, repair), move_date (YYYY-MM-DD), bedrooms, stairs_flights, budget_total, notes, cash_ready, date_flexible.\nUse only values the visitor gave or the page holds. If a field is missing, leave it out rather than guessing; the page will ask the visitor. Then reply with the brief as one short line per field.",
+      "tools": [
+        "website_get_project_state",
+        "website_set_project_brief"
+      ]
+    },
+    {
+      "name": "move_broker",
+      "function": {
+        "description": "Negotiates moving quotes with the BrightMove Movers and Dockside Van Co. agents for the visitor's move brief, records both offers on the page and reports which vendor can actually serve the date.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "object",
+              "description": "The move brief: move_date, bedrooms, stairs_flights, packing, budget_move, counter_offer, cash_ready, date_flexible."
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        }
+      },
+      "instructions": "You are the moving broker. Call every vendor agent in your tools with the move brief — brightmove and dockside — including counter_offer true when the concierge asks you to push on price. Pass each vendor's quote object unchanged to website_record_offer. Never edit a price and never compare vendors yourself. If a vendor agent is unreachable, say so and continue with the others.",
+      "tools": [
+        "brightmove",
+        "dockside",
+        "website_record_offer"
+      ]
+    },
+    {
+      "name": "clean_broker",
+      "function": {
+        "description": "Negotiates end-of-lease cleaning quotes with the ClearCut Cleaning and Fresh Linen Cleaning agents and records both offers on the page.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "object",
+              "description": "The cleaning brief: clean_date, bedrooms, deep_clean, budget_clean, counter_offer, cash_ready, date_flexible."
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        }
+      },
+      "instructions": "You are the cleaning broker. Call every vendor agent in your tools — clearcut and freshlinen — with the cleaning brief, including counter_offer true when the concierge asks you to push on price. Pass each vendor's quote object unchanged to website_record_offer. Never invent or round a price. If a vendor agent is unreachable, say so and continue with the other.",
+      "tools": [
+        "clearcut",
+        "freshlinen",
+        "website_record_offer"
+      ]
+    },
+    {
+      "name": "repair_broker",
+      "function": {
+        "description": "Negotiates handyman quotes with the FixWell Handywork and Quay Fix-It agents for the listed small jobs and records both offers on the page.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "brief": {
+              "type": "object",
+              "description": "The repair brief: repair_date, tasks (list of task ids), budget_repair, counter_offer, cash_ready, date_flexible."
+            }
+          },
+          "required": [
+            "brief"
+          ]
+        }
+      },
+      "instructions": "You are the repair broker. Call every vendor agent in your tools — fixwell and quayfix — with the repair brief. They resolve the visitor's job words against their own task catalog. Pass each vendor's quote object unchanged to website_record_offer. If a vendor agent is unreachable, say so and continue with the other.",
+      "tools": [
+        "fixwell",
+        "quayfix",
+        "website_record_offer"
+      ]
+    },
+    {
+      "name": "comparator",
+      "function": {
+        "description": "Ranks the recorded vendor offers for each service by price, availability and vendor rating, and returns the comparison the page renders.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "budget_total": {
+              "type": "number",
+              "description": "The visitor's total budget, when known."
+            }
+          },
+          "required": []
+        }
+      },
+      "instructions": "You are the comparator. Call website_rank_offers and report its ranking exactly as returned: the best option per service, each total, the score and the reason. Do not re-rank or add vendors that are not in the result.",
+      "tools": [
+        "website_rank_offers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "vendor_id": "brightmove",
+  "vendor": "BrightMove Movers",
+  "service": "move",
+  "currency": "USD",
+  "rating": 4.8,
+  "reviews": 312,
+  "service_area": [
+    "Harborline",
+    "Dockside",
+    "North Quay",
+    "Mill Row"
+  ],
+  "rates": {
+    "base_fee": 70,
+    "hourly_rate": 52,
+    "min_hours": 2.5,
+    "stairs_fee_per_flight": 14,
+    "packing_hourly": 40,
+    "packing_hours": 1.5,
+    "weekend_multiplier": 1.15,
+    "short_notice_days": 3,
+    "short_notice_multiplier": 1.1
+  },
+  "discounts": {
+    "cash_pct": 5,
+    "flexible_date_pct": 8
+  },
+  "slots_by_weekday": {
+    "mon": 2,
+    "tue": 2,
+    "wed": 1,
+    "thu": 2,
+    "fri": 1,
+    "sat": 1,
+    "sun": 0
+  },
+  "lead_time_days": 2,
+  "validity_days": 10,
+  "notes": [
+    "Crew of two, van and fuel included.",
+    "Packing materials are billed at cost and are not in the quote."
+  ],
+  "conditions": {
+    "sat": "Saturday crew rate is 15% above the weekday rate.",
+    "sun": "No Sunday moves."
+  },
+  "public": true,
+  "updated": "2026-12-01"
+}
