@@ -97,6 +97,9 @@ window.DraftBlitz = window.DraftBlitz || {};
           '<span class="opcard__emblem" aria-hidden="true">' + list.emblem(op.role) + '</span>' +
           '<span class="opcard__role">' + role.name + '</span>'));
 
+        /* oversized watermark emblem so a tall card reads as designed space */
+        card.appendChild(make('div', 'opcard__hero', list.emblem(op.role)));
+
         card.appendChild(make('div', 'opcard__name',
           UI.escape(op.name) + '<small>' + UI.escape(op.call) + '</small>'));
 
