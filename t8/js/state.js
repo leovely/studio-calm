@@ -1,0 +1,168 @@
+// The page's own data: the brief, the offers vendor agents returned, the ranking
+// and any reservation. Only this page reads and writes it; an agent reaches it
+// through the site actions in site-actions.js.
+
+const SERVICES = ['move', 'clean', 'repair'];
+
+const pick = (offer) => ({
+  quote_id: offer.quote_id,
+  vendor: offer.vendor,
+  vendor_id: offer.vendor_id,
+  service: offer.service,
+  total: offer.total,
+  currency: offer.currency,
+  rating: offer.rating,
+  reviews: offer.reviews,
+  revision: offer.revision,
+  counter_offer: offer.counter_offer,
+  discounts: offer.discounts,
+  availability: offer.availability,
+  validity_days: offer.validity_days,
+  conditions: offer.conditions,
+  breakdown: offer.breakdown,
+});
+
+export class QuoteState {
+  constructor() {
+    this.brief = { services: [] };
+    this.offers = { move: [], clean: [], repair: [] };
+    this.reservations = [];
+    this.updatedAt = Date.now();
+  }
+
+  snapshot() {
+    return {
+      ok: true,
+      brief: this.brief,
+      offers: this.offers,
+      reservations: this.reservations,
+      counts: Object.fromEntries(SERVICES.map((s) => [s, this.offers[s].length])),
+      updated_at: new Date(this.updatedAt).toISOString(),
+    };
+  }
+
+  setBrief(patch = {}) {
+    const next = { ...this.brief };
+    if (Array.isArray(patch.services)) {
+      next.services = patch.services.filter((s) => SERVICES.includes(s));
+    }
+    for (const key of ['move_date', 'clean_date', 'repair_date', 'date', 'notes', 'repair_note']) {
+      if (typeof patch[key] === 'string' && patch[key].trim()) next[key] = patch[key].trim();
+    }
+    for (const key of ['bedrooms', 'stairs_flights', 'budget_total']) {
+      if (patch[key] !== undefined && patch[key] !== null && patch[key] !== '') {
+        const value = Number(patch[key]);
+        if (Number.isFinite(value) && value >= 0) next[key] = value;
+      }
+    }
+    for (const key of ['cash_ready', 'date_flexible', 'packing', 'deep_clean']) {
+      if (patch[key] !== undefined) next[key] = Boolean(patch[key]);
+    }
+    if (Array.isArray(patch.repair_tasks)) next.repair_tasks = patch.repair_tasks.slice(0, 8);
+    if (patch.deep_clean === undefined && next.services.includes('clean')) next.deep_clean = true;
+    this.brief = next;
+    this.updatedAt = Date.now();
+    return { ok: true, brief: this.brief };
+  }
+
+  recordOffer(offer) {
+    if (!offer || typeof offer !== 'object' || offer.ok === false) {
+      return { ok: false, reason: offer?.reason || 'the vendor returned no quote' };
+    }
+    if (!SERVICES.includes(offer.service)) return { ok: false, reason: `unknown service: ${offer.service}` };
+    if (typeof offer.total !== 'number') return { ok: false, reason: 'the quote has no total' };
+    const list = this.offers[offer.service];
+    const index = list.findIndex((o) => o.vendor_id === offer.vendor_id);
+    const history = index >= 0 ? [...(list[index].history || [pick(list[index])]), pick(offer)] : [pick(offer)];
+    const record = { ...pick(offer), history };
+    if (index >= 0) list[index] = record;
+    else list.push(record);
+    this.updatedAt = Date.now();
+    return { ok: true, offer: record, offers: list.length, replaced: index >= 0 };
+  }
+
+  rank({ budget_total } = {}) {
+    const budget = Number(budget_total ?? this.brief.budget_total ?? 0) || 0;
+    const out = {
+      ok: true,
+      budget: budget || null,
+      services: {},
+      best_by_service: {},
+      recommended_total: 0,
+      first_quotes_total: 0,
+      summary: '',
+    };
+    for (const service of SERVICES) {
+      const offers = this.offers[service];
+      if (!offers.length) continue;
+      const available = offers.filter((o) => o.availability?.status !== 'closed');
+      const unavailable = offers.filter((o) => o.availability?.status === 'closed');
+      const minTotal = available.length ? Math.min(...available.map((o) => o.total)) : 0;
+      const ranked = available.map((o) => {
+        // 45 price · 30 can it serve your date · 25 rating, so a much cheaper crew
+        // with a much weaker record does not win on price alone.
+        const priceScore = minTotal ? 45 * (minTotal / o.total) : 0;
+        const dateScore = 30;
+        const ratingScore = Math.min(25, Math.max(0, (o.rating - 4) * 25));
+        return { ...pick(o), score: Math.round((priceScore + dateScore + ratingScore) * 10) / 10 };
+      }).sort((a, b) => b.score - a.score || a.total - b.total);
+      const best = ranked[0] || null;
+      out.services[service] = {
+        ranked,
+        unavailable: unavailable.map((o) => ({
+          vendor: o.vendor,
+          total: o.total,
+          next_available: o.availability?.next_available,
+          reason: `${o.availability?.weekday_name || 'that day'}: ${o.availability?.status}`,
+        })),
+      };
+      if (best) {
+        out.best_by_service[service] = best;
+        out.recommended_total = Math.round((out.recommended_total + best.total) * 100) / 100;
+      }
+      const firstTotals = available.map((o) => (o.history?.[0]?.total ?? o.total));
+      if (firstTotals.length) out.first_quotes_total = Math.round((out.first_quotes_total + Math.min(...firstTotals)) * 100) / 100;
+    }
+    const services = Object.keys(out.best_by_service);
+    if (services.length) {
+      const parts = services.map((s) => `${out.best_by_service[s].vendor} $${out.best_by_service[s].total}`);
+      out.summary = `Best per service: ${parts.join(' · ')}. Recommended total $${out.recommended_total}`
+        + (out.budget ? ` against a $${out.budget} budget (${out.recommended_total <= out.budget ? 'under' : 'over'} by $${Math.abs(Math.round((out.budget - out.recommended_total) * 100) / 100)}).` : '.');
+      out.verdict = out.budget
+        ? (out.recommended_total <= out.budget ? 'under_budget' : 'over_budget')
+        : 'no_budget';
+    } else {
+      out.summary = 'No vendor agent has quoted yet.';
+      out.verdict = 'no_offers';
+    }
+    return out;
+  }
+
+  reserve({ quote_id, date, name }) {
+    let found = null;
+    for (const service of SERVICES) {
+      const offer = this.offers[service].find((o) => o.quote_id === quote_id);
+      if (offer) found = offer;
+    }
+    if (!found) return { ok: false, reason: `no quote with id ${quote_id}` };
+    if (found.availability?.status === 'closed') {
+      return { ok: false, reason: `${found.vendor} cannot serve ${date}; ask for its next available date.` };
+    }
+    if (!name || !String(name).trim()) return { ok: false, reason: 'a name is needed for the reservation' };
+    const code = `HL-${Math.random().toString(36).slice(2, 6).toUpperCase()}${new Date().getDate().toString().padStart(2, '0')}`;
+    const reservation = {
+      code,
+      quote_id,
+      vendor: found.vendor,
+      service: found.service,
+      date,
+      total: found.total,
+      name: String(name).trim().slice(0, 60),
+      at: new Date().toISOString(),
+      status: 'held',
+    };
+    this.reservations.push(reservation);
+    this.updatedAt = Date.now();
+    return { ok: true, reservation };
+  }
+}
