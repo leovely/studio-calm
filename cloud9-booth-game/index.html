@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050a18">
+<title>Skyline Draft Blitz — 30-second booth game</title>
+<meta name="description" content="Skyline Draft Blitz: a 30-second drafting arcade game built for a Cloud9 x JetBrains event booth. Tap the operative that fits the coach call, build a roster, chase the booth leaderboard.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app" data-screen="attract">
+
+  <!-- ambient sky -->
+  <div class="sky" aria-hidden="true">
+    <div class="sky__glow sky__glow--a"></div>
+    <div class="sky__glow sky__glow--b"></div>
+    <div class="sky__grid"></div>
+    <div class="sky__stars" id="skyStars"></div>
+  </div>
+
+  <!-- ======================= ATTRACT ======================= -->
+  <section class="screen screen--attract is-on" id="screen-attract" aria-label="Attract screen">
+    <div class="attract">
+      <div class="brandline">
+        <span class="dot"></span>
+        <span>CLOUD9 &times; JETBRAINS BOOTH &middot; CATEGORY 3</span>
+      </div>
+
+      <h1 class="title">
+        <span class="title__sky">SKYLINE</span>
+        <span class="title__blitz">DRAFT BLITZ</span>
+      </h1>
+
+      <p class="tagline">30 seconds. Tap the operative the coach calls. Build the perfect roster.</p>
+
+      <button class="tapstart" id="btnStart" type="button">
+        <span class="tapstart__pulse" aria-hidden="true"></span>
+        <span class="tapstart__label">TAP TO PLAY</span>
+        <span class="tapstart__hint">or press SPACE</span>
+      </button>
+
+      <div class="attract__row">
+        <div class="mini-board">
+          <h2 class="mini-board__title">BOOTH TOP 3 <span class="sim-badge" title="Sample scores for demo purposes">BOOTH</span></h2>
+          <ol class="mini-board__list" id="attractTop"></ol>
+        </div>
+        <ul class="howto">
+          <li><b>1</b> Read the coach call</li>
+          <li><b>2</b> Tap the matching operative</li>
+          <li><b>3</b> Chain picks for a streak bonus</li>
+        </ul>
+      </div>
+
+      <p class="footnote">
+        Original artwork &amp; characters &middot; no third-party game assets &middot;
+        <span class="footnote__kbd">M</span> mute &middot; <span class="footnote__kbd">R</span> reset
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================= PLAY ======================= -->
+  <section class="screen screen--play" id="screen-play" aria-label="Game screen" hidden>
+    <div class="play">
+      <header class="hud">
+        <div class="hud__box">
+          <span class="hud__label">SCORE</span>
+          <span class="hud__score" id="score">0</span>
+        </div>
+
+        <div class="clock" id="clock">
+          <svg class="clock__svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="clock__track" cx="60" cy="60" r="52"></circle>
+            <circle class="clock__fill" id="clockFill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <span class="clock__value" id="clockValue">30.0</span>
+          <span class="clock__unit">SEC</span>
+        </div>
+
+        <div class="hud__box hud__box--right">
+          <span class="hud__label">STREAK</span>
+          <span class="hud__streak"><b id="streak">0</b> <em id="mult">&times;1.0</em></span>
+        </div>
+      </header>
+
+      <div class="call" id="call">
+        <div class="call__head">
+          <span class="call__label">COACH CALL</span>
+          <span class="call__ban" id="callBan" hidden>BAN <b id="callBanRole">—</b></span>
+        </div>
+        <div class="call__main">
+          <span class="call__role" id="callRole">ANCHOR</span>
+          <span class="call__power" id="callPower" hidden>POWER 7+</span>
+        </div>
+        <div class="call__timer"><i id="callTimerFill"></i></div>
+      </div>
+
+      <div class="cards" id="cards" role="group" aria-label="Operative choices"></div>
+
+      <div class="lineup">
+        <span class="lineup__label">ROSTER</span>
+        <div class="lineup__slots" id="lineup"></div>
+      </div>
+
+      <div class="play__foot">
+        <span class="play__hint">Tap the card &middot; keys 1 / 2 / 3</span>
+        <button class="iconbtn" id="btnMute" type="button" aria-pressed="false" title="Mute sound (M)">SOUND</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= RESULT ======================= -->
+  <section class="screen screen--result" id="screen-result" aria-label="Result screen" hidden>
+    <div class="result">
+      <div class="result__head">
+        <span class="result__eyebrow">FINAL WHISTLE</span>
+        <h2 class="result__score" id="resultScore">0</h2>
+        <div class="result__tier" id="resultTier">ROOKIE</div>
+        <p class="result__line" id="resultLine">The coach wants a word.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat__v" id="statPicks">0</span><span class="stat__k">PICKS</span></div>
+        <div class="stat"><span class="stat__v" id="statAcc">0%</span><span class="stat__k">ACCURACY</span></div>
+        <div class="stat"><span class="stat__v" id="statCombo">0</span><span class="stat__k">BEST STREAK</span></div>
+        <div class="stat"><span class="stat__v" id="statRank">—</span><span class="stat__k">BOOTH RANK</span></div>
+      </div>
+
+      <form class="save" id="saveForm" autocomplete="off">
+        <label class="save__label" for="initials">INITIALS</label>
+        <input class="save__input" id="initials" name="initials" maxlength="3" inputmode="text"
+               autocapitalize="characters" spellcheck="false" placeholder="AAA" aria-describedby="saveHint">
+        <button class="btn btn--primary" id="btnSave" type="submit">SAVE TO BOOTH BOARD</button>
+        <p class="save__hint" id="saveHint">3 letters, or skip to see the board</p>
+      </form>
+
+      <div class="result__actions">
+        <button class="btn" id="btnAgain" type="button">PLAY AGAIN</button>
+        <button class="btn" id="btnShare" type="button">SHARE CARD</button>
+        <button class="btn btn--ghost" id="btnBoard" type="button">LEADERBOARD</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SHARE ======================= -->
+  <section class="screen screen--share" id="screen-share" aria-label="Share card" hidden>
+    <div class="share">
+      <div class="card">
+        <div class="card__top">
+          <span class="card__brand">SKYLINE DRAFT BLITZ</span>
+          <span class="card__event">CLOUD9 &times; JETBRAINS BOOTH</span>
+        </div>
+        <div class="card__score" id="cardScore">0</div>
+        <div class="card__tier" id="cardTier">ROOKIE</div>
+        <div class="card__stats" id="cardStats"></div>
+        <div class="card__roster" id="cardRoster"></div>
+        <div class="card__qr">
+          <canvas id="qrCanvas" width="132" height="132" aria-label="QR code placeholder"></canvas>
+          <span class="card__qr-note">DEMO QR SLOT<br>wire your booth URL<br>in <code>js/config.js</code></span>
+        </div>
+        <div class="card__foot">30-SECOND BOOTH CHALLENGE</div>
+      </div>
+
+      <div class="share__side">
+        <p class="share__text" id="shareText"></p>
+        <button class="btn btn--primary" id="btnCopy" type="button">COPY CAPTION</button>
+        <button class="btn" id="btnShareBack" type="button">BACK TO RESULT</button>
+        <p class="share__hint">Screenshot this card for your feed. Booth staff can reset the kiosk anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= LEADERBOARD ======================= -->
+  <section class="screen screen--board" id="screen-board" aria-label="Booth leaderboard" hidden>
+    <div class="board">
+      <header class="board__head">
+        <h2>BOOTH LEADERBOARD</h2>
+        <span class="board__sub">This device &middot; top 10</span>
+      </header>
+      <ol class="board__list" id="boardList"></ol>
+      <p class="board__note" id="boardNote"></p>
+      <div class="board__actions">
+        <button class="btn btn--primary" id="btnBoardPlay" type="button">NEXT PLAYER</button>
+        <button class="btn btn--ghost" id="btnBoardBack" type="button">BACK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- floating feedback -->
+  <div class="fx" id="fx" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================= STAFF ======================= -->
+  <button class="staffbtn" id="btnStaff" type="button" title="Staff menu" aria-label="Staff menu">&#9881;</button>
+  <div class="staff" id="staff" hidden>
+    <div class="staff__panel" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
+      <h2 class="staff__title" id="staffTitle">STAFF / KIOSK</h2>
+      <div class="staff__row">
+        <span>Sound</span>
+        <button class="btn btn--small" id="staffSound" type="button">ON</button>
+      </div>
+      <div class="staff__row">
+        <span>Simulated booth scores</span>
+        <button class="btn btn--small" id="staffSim" type="button">ON</button>
+      </div>
+      <div class="staff__row">
+        <span>Auto-reset when idle</span>
+        <button class="btn btn--small" id="staffIdle" type="button">45s</button>
+      </div>
+      <hr class="staff__hr">
+      <button class="btn btn--primary" id="staffNext" type="button">RESET FOR NEXT PLAYER</button>
+      <button class="btn btn--ghost" id="staffClear" type="button">CLEAR BOOTH BOARD</button>
+      <p class="staff__note">Reset returns the kiosk to the attract screen and keeps the leaderboard. Press <b>R</b> anywhere, <b>M</b> mutes.</p>
+      <button class="btn btn--ghost staff__close" id="staffClose" type="button">CLOSE</button>
+    </div>
+  </div>
+
+  <noscript><p class="noscript">Skyline Draft Blitz needs JavaScript enabled.</p></noscript>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/board.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
