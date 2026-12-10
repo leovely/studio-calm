@@ -239,8 +239,8 @@
       target: { x: tx, y: ty },
       band: { c: bandC, w: bandW },
       maxPick: g.maxPick,
-      patienceMax: 26 * g.patience * conf.patience * (1 + S.upgrades.stool * 0.2),
-      patience: 26 * g.patience * conf.patience * (1 + S.upgrades.stool * 0.2),
+      patienceMax: 33 * g.patience * conf.patience * (1 + S.upgrades.stool * 0.25),
+      patience: 33 * g.patience * conf.patience * (1 + S.upgrades.stool * 0.25),
       greetLine: pickOne(g.greet),
       mood: 0,
       arrived: S.t,
@@ -601,17 +601,11 @@
     // waiting queue (behind, smaller)
     S.queue.forEach((q, i) => {
       const sc = L.h * 0.128;
-      const x = L.sceneW * (0.485 + i * 0.135), y = L.h * 0.700 - sc * 0.34 - i * L.h * 0.004;
+      const x = L.sceneW * (0.545 + i * 0.115), y = L.h * 0.700 - sc * 0.34 - i * L.h * 0.004;
       A.guestShadow(ctx, x, L.h * 0.700, L.h * 0.13);
       ctx.globalAlpha = 0.95;
       A.drawGuest(ctx, q.guestId, x, y, sc, S.t + i * 1.7, q.mood);
       ctx.globalAlpha = 1;
-      const pw = L.sceneW * 0.085, ph = Math.max(3, L.h * 0.006);
-      const frac = clamp(q.patience / q.patienceMax, 0, 1);
-      ctx.fillStyle = 'rgba(6,14,18,0.55)';
-      A.rr(ctx, x - pw / 2, L.h * 0.708, pw, ph, ph / 2); ctx.fill();
-      ctx.fillStyle = frac > 0.4 ? '#7fd6c2' : '#f2b544';
-      A.rr(ctx, x - pw / 2 + 1, L.h * 0.708 + 1, Math.max(2, (pw - 2) * frac), ph - 2, (ph - 2) / 2); ctx.fill();
     });
 
     // front guest
@@ -628,18 +622,32 @@
       if (front.reaction && S.serve) {
         A.drawEmote(ctx, front.reaction, x, y - s * 0.78, s, S.serve.t);
       }
-      const pw = L.sceneW * 0.19, ph = Math.max(4, L.h * 0.007);
-      const px = x - pw / 2, py = L.h * 0.786;
-      const frac = clamp(front.patience / front.patienceMax, 0, 1);
-      ctx.fillStyle = 'rgba(6,14,18,0.5)';
-      A.rr(ctx, px, py, pw, ph, ph / 2); ctx.fill();
-      ctx.fillStyle = frac > 0.5 ? '#7fd6c2' : frac > 0.25 ? '#f2b544' : '#e2705f';
-      A.rr(ctx, px + 1, py + 1, Math.max(2, (pw - 2) * frac), ph - 2, (ph - 2) / 2); ctx.fill();
     }
 
     // the counter goes in front of everyone
     A.drawCounter(ctx, L.w, L.h);
     A.drawProps(ctx, L.w, L.h, S.t);
+
+    // patience bars sit on the counter edge, so they read at a glance
+    const barY = L.h * 0.724;
+    if (front) {
+      const pw = L.sceneW * 0.16, ph = Math.max(4, L.h * 0.0075);
+      const px = L.sceneW * 0.235 - pw / 2;
+      const frac = clamp(front.patience / front.patienceMax, 0, 1);
+      ctx.fillStyle = 'rgba(6,14,18,0.62)';
+      A.rr(ctx, px, barY, pw, ph, ph / 2); ctx.fill();
+      ctx.fillStyle = frac > 0.5 ? '#7fd6c2' : frac > 0.25 ? '#f2b544' : '#e2705f';
+      A.rr(ctx, px + 1, barY + 1, Math.max(2, (pw - 2) * frac), ph - 2, (ph - 2) / 2); ctx.fill();
+    }
+    S.queue.forEach((q, i) => {
+      const pw = L.sceneW * 0.07, ph = Math.max(3, L.h * 0.006);
+      const qx = L.sceneW * (0.545 + i * 0.115), px = qx - pw / 2;
+      const frac = clamp(q.patience / q.patienceMax, 0, 1);
+      ctx.fillStyle = 'rgba(6,14,18,0.55)';
+      A.rr(ctx, px, barY + 2, pw, ph, ph / 2); ctx.fill();
+      ctx.fillStyle = frac > 0.4 ? '#7fd6c2' : '#f2b544';
+      A.rr(ctx, px + 1, barY + 3, Math.max(2, (pw - 2) * frac), ph - 2, (ph - 2) / 2); ctx.fill();
+    });
 
     // kettle + cups on the counter
     const kx = L.sceneW * 0.845, ky = L.h * 0.700 - L.h * 0.030;
@@ -763,7 +771,11 @@
     if (o) {
       const nfs = Math.max(14, 18 * L.s);
       text(ctx, o.guest.name, innerX + 11, P.cardY + P.cardH * 0.32, { size: nfs, color: '#2b2119', font: SERIF, weight: 'bold' });
-      text(ctx, o.guest.role, innerX + 15 + o.guest.name.length * nfs * 0.58, P.cardY + P.cardH * 0.32, {
+      ctx.save();
+      ctx.font = 'bold ' + nfs + 'px ' + SERIF;
+      const nameW = ctx.measureText(o.guest.name).width;
+      ctx.restore();
+      text(ctx, o.guest.role, innerX + 11 + nameW + 9, P.cardY + P.cardH * 0.32, {
         size: Math.max(9, 10.5 * L.s), color: '#a08a72', italic: true
       });
       text(ctx, SIZES[o.size].label.toUpperCase(), innerX + innerW - 11, P.cardY + P.cardH * 0.32, {

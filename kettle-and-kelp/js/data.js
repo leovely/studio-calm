@@ -95,12 +95,12 @@
 
   /* Devpost-free day plan: guest count and target precision tighten as the season runs. */
   const DAYS = [
-    { guests: 5,  patience: 1.00, jitter: 0.060, label: 'First light' },
-    { guests: 6,  patience: 0.96, jitter: 0.056, label: 'Low tide' },
-    { guests: 6,  patience: 0.93, jitter: 0.052, label: 'A grey morning' },
-    { guests: 7,  patience: 0.90, jitter: 0.048, label: 'Wind from the west' },
-    { guests: 7,  patience: 0.86, jitter: 0.045, label: 'The harbour fills' },
-    { guests: 8,  patience: 0.83, jitter: 0.042, label: 'Long afternoon' },
+    { guests: 5,  patience: 1.12, jitter: 0.060, label: 'First light' },
+    { guests: 6,  patience: 1.06, jitter: 0.056, label: 'Low tide' },
+    { guests: 6,  patience: 1.00, jitter: 0.052, label: 'A grey morning' },
+    { guests: 7,  patience: 0.95, jitter: 0.048, label: 'Wind from the west' },
+    { guests: 7,  patience: 0.91, jitter: 0.045, label: 'The harbour fills' },
+    { guests: 8,  patience: 0.88, jitter: 0.042, label: 'Long afternoon' },
     { guests: 8,  patience: 0.80, jitter: 0.039, label: 'Gulls everywhere' },
     { guests: 9,  patience: 0.78, jitter: 0.036, label: 'Rain on the tin roof' },
     { guests: 9,  patience: 0.75, jitter: 0.033, label: 'Festival night' },
