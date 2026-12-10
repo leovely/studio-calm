@@ -313,7 +313,9 @@ button { cursor: pointer; }
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: clamp(4px, 1vmin, 10px);
   text-align: left; color: inherit; overflow: hidden;
   transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
-  animation: cardIn 0.26s cubic-bezier(0.22, 1.2, 0.4, 1) both;
+  /* no fill-mode and no stagger delay: a paused or throttled animation must never
+     leave a card stuck at opacity 0 on a kiosk screen */
+  animation: cardIn 0.22s cubic-bezier(0.22, 1.2, 0.4, 1);
 }
 .opcard::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
@@ -326,8 +328,6 @@ button { cursor: pointer; }
   background: radial-gradient(circle, var(--role-color, var(--cyan)), transparent 65%);
   opacity: 0.13; pointer-events: none;
 }
-.opcard:nth-child(2) { animation-delay: 0.04s; }
-.opcard:nth-child(3) { animation-delay: 0.08s; }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(14px) scale(0.97); }
   to   { opacity: 1; transform: none; }

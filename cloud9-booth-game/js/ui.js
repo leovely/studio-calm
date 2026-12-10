@@ -91,7 +91,6 @@ window.DraftBlitz = window.DraftBlitz || {};
         card.setAttribute('data-op', op.id);
         card.setAttribute('aria-label', role.name + ' ' + op.name + ', power ' + op.power);
         card.style.setProperty('--role-color', role.color);
-        card.style.animationDelay = (index * 0.03) + 's';
 
         card.appendChild(make('div', 'opcard__top',
           '<span class="opcard__emblem" aria-hidden="true">' + list.emblem(op.role) + '</span>' +
