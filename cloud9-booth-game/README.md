@@ -8,6 +8,14 @@ Live build: <https://leovely.github.io/studio-calm/cloud9-booth-game/>
 
 Category 3 — Event Mini Game · Cloud9 × JetBrains: Sky's The Limit Hackathon 2026
 
+![Skyline Draft Blitz attract screen](screenshots/01-attract.jpg)
+
+| Play | Result | Booth board |
+| --- | --- | --- |
+| ![Late call with power threshold and banned role](screenshots/02-play-ban-call.jpg) | ![Result card](screenshots/03-result-legend.jpg) | ![Leaderboard](screenshots/04-leaderboard.jpg) |
+
+More: [share card](screenshots/05-share-card.jpg) · [staff / kiosk menu](screenshots/06-staff-kiosk.jpg)
+
 ---
 
 ## 1. What it is
