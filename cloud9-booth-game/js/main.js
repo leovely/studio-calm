@@ -151,7 +151,7 @@
     }
     UI.el('staffClear').addEventListener('click', function () {
       if (!clearArmed) {
-        clearArmed = window.setTimeout(disarmClear, 4000);
+        clearArmed = window.setTimeout(disarmClear, 10000);
         UI.el('staffClear').textContent = 'TAP AGAIN TO CLEAR';
         UI.el('staffClear').classList.add('btn--danger');
         return;
