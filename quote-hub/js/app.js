@@ -10,12 +10,15 @@ import {
   PROVIDERS, clearProfile, loadMode, loadProfile, maskKey, normaliseBase, saveMode, saveProfile,
 } from './settings.js';
 import { LlmClient } from './llm.js';
+import { installErrorLog } from './error-log.js';
 
 const ui = createUi();
 const state = new QuoteState();
 const actions = createActions(state);
 const $ = (sel) => document.querySelector(sel);
 let site = null;
+
+installErrorLog();
 
 const DEMO_REQUEST = "I'm moving into a one-bedroom flat on the 4th floor next Saturday and need movers, an end-of-lease clean and someone to mount two shelves. Budget around $700. I can pay cash and I'm flexible on dates.";
 

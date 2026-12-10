@@ -9,8 +9,11 @@ import { Session } from './engine.js';
 import { validateArgs } from './schema.js';
 import { QuoteState } from './state.js';
 import { createActions } from '../site-actions.js';
+import { installErrorLog } from './error-log.js';
 
 const DEMO_REQUEST = "I'm moving into a one-bedroom flat on the 4th floor next Saturday and need movers, an end-of-lease clean and someone to mount two shelves. Budget around $700. I can pay cash and I'm flexible on dates.";
+
+installErrorLog();
 
 const results = [];
 const log = (el, cls, text) => { el.className = `line ${cls}`; el.innerHTML = text; };
