@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "networks": {
+    "quote_concierge": {
+      "brightmove": "https://leovely.github.io/studio-calm/t4/vendors/brightmove/brightmove_moving",
+      "clearcut": "https://leovely.github.io/studio-calm/t4/vendors/clearcut/clearcut_cleaning",
+      "fixwell": "https://leovely.github.io/studio-calm/t4/vendors/fixwell/fixwell_hands"
+    }
+  }
+}
