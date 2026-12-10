@@ -1,0 +1,102 @@
+{
+  "vendor_id": "fixwell",
+  "vendor": "FixWell Handywork",
+  "service": "repair",
+  "currency": "USD",
+  "rating": 4.7,
+  "reviews": 254,
+  "service_area": [
+    "Harborline",
+    "Dockside",
+    "North Quay",
+    "Mill Row"
+  ],
+  "rates": {
+    "callout_fee": 45,
+    "parts_pct": 10,
+    "weekend_multiplier": 1.0,
+    "short_notice_days": 2,
+    "short_notice_multiplier": 1.1
+  },
+  "discounts": {
+    "cash_pct": 4,
+    "flexible_date_pct": 5
+  },
+  "slots_by_weekday": {
+    "mon": 2,
+    "tue": 2,
+    "wed": 2,
+    "thu": 2,
+    "fri": 2,
+    "sat": 2,
+    "sun": 0
+  },
+  "lead_time_days": 1,
+  "validity_days": 14,
+  "notes": [
+    "Parts are estimated at 10% of labour and confirmed on site.",
+    "Two-hour arrival window, confirmed the evening before."
+  ],
+  "conditions": {
+    "sat": "Saturday visits are quoted at the weekday rate.",
+    "sun": "No Sunday visits."
+  },
+  "public": true,
+  "updated": "2026-12-01",
+  "tasks": {
+    "shelves": {
+      "label": "Mount shelves",
+      "fee": 65,
+      "keywords": [
+        "shelf",
+        "shelves",
+        "shelving"
+      ]
+    },
+    "tv_mount": {
+      "label": "Wall-mount a TV",
+      "fee": 110,
+      "keywords": [
+        "tv",
+        "television"
+      ]
+    },
+    "door": {
+      "label": "Adjust a sticking door",
+      "fee": 80,
+      "keywords": [
+        "door",
+        "door handle"
+      ]
+    },
+    "tap": {
+      "label": "Replace a tap",
+      "fee": 95,
+      "keywords": [
+        "tap",
+        "faucet",
+        "leak"
+      ]
+    },
+    "blinds": {
+      "label": "Fit a blind",
+      "fee": 55,
+      "keywords": [
+        "blind",
+        "blinds",
+        "curtain"
+      ]
+    },
+    "flatpack": {
+      "label": "Assemble flat-pack furniture",
+      "fee": 70,
+      "keywords": [
+        "flat-pack",
+        "flatpack",
+        "wardrobe",
+        "desk",
+        "assembly"
+      ]
+    }
+  }
+}
