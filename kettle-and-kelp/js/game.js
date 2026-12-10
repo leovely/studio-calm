@@ -601,7 +601,7 @@
     // waiting queue (behind, smaller)
     S.queue.forEach((q, i) => {
       const sc = L.h * 0.128;
-      const x = L.sceneW * (0.545 + i * 0.115), y = L.h * 0.700 - sc * 0.34 - i * L.h * 0.004;
+      const x = L.sceneW * (0.615 + i * 0.095), y = L.h * 0.700 - sc * 0.34 - i * L.h * 0.004;
       A.guestShadow(ctx, x, L.h * 0.700, L.h * 0.13);
       ctx.globalAlpha = 0.95;
       A.drawGuest(ctx, q.guestId, x, y, sc, S.t + i * 1.7, q.mood);
@@ -641,7 +641,7 @@
     }
     S.queue.forEach((q, i) => {
       const pw = L.sceneW * 0.07, ph = Math.max(3, L.h * 0.006);
-      const qx = L.sceneW * (0.545 + i * 0.115), px = qx - pw / 2;
+      const qx = L.sceneW * (0.615 + i * 0.095), px = qx - pw / 2;
       const frac = clamp(q.patience / q.patienceMax, 0, 1);
       ctx.fillStyle = 'rgba(6,14,18,0.55)';
       A.rr(ctx, px, barY + 2, pw, ph, ph / 2); ctx.fill();

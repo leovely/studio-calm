@@ -460,7 +460,7 @@
     // cup stack
     for (let i = 0; i < 3; i++) {
       const cy0 = top - i * h * 0.013;
-      ctx.fillStyle = i % 2 ? '#e8d9bd' : '#f6ecd8';
+      ctx.fillStyle = i % 2 ? '#d9c9ab' : '#e9dcc4';
       ctx.beginPath();
       ctx.moveTo(w * 0.338, cy0 - h * 0.016);
       ctx.lineTo(w * 0.366, cy0 - h * 0.016);
