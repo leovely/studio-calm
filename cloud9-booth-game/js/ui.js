@@ -193,8 +193,8 @@ window.DraftBlitz = window.DraftBlitz || {};
     pop: function (text, bad) {
       var host = UI.refs.fx;
       var node = make('div', 'pop' + (bad ? ' pop--bad' : ''), text);
-      node.style.left = (34 + Math.random() * 32) + '%';
-      node.style.top = (38 + Math.random() * 12) + '%';
+      node.style.left = (40 + Math.random() * 20) + '%';
+      node.style.top = (70 + Math.random() * 8) + '%';
       host.appendChild(node);
       window.setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 900);
     },
