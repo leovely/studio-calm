@@ -164,7 +164,7 @@ window.DraftBlitz = window.DraftBlitz || {};
       state.timeLeft = Math.max(0, state.timeLeft - C.wrongPenaltySeconds);
       UI.setStreak(0, 1);
       UI.flagCard(index, reason, false);
-      UI.pop('-' + C.wrongPenaltySeconds.toFixed(0) + 's', true);
+      UI.pop('-' + C.wrongPenaltySeconds.toFixed(0) + 's', true, UI.cardEl(index));
       DB.audio.play('miss');
       pending = window.setTimeout(function () {
         if (state.timeLeft <= 0) { endRound(); return; }
@@ -192,11 +192,11 @@ window.DraftBlitz = window.DraftBlitz || {};
 
     if (state.combo >= 3) {
       DB.audio.play('streak', state.combo);
-      UI.pop('STREAK \u00d7' + mult.toFixed(1), false);
+      UI.pop('STREAK \u00d7' + mult.toFixed(1), false, UI.cardEl(index));
     } else {
       DB.audio.play('pick');
     }
-    UI.pop('+' + points, false);
+    UI.pop('+' + points, false, UI.cardEl(index));
 
     if (state.slot >= C.lineupSize) {
       state.score += C.rosterBonus;

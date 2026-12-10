@@ -189,11 +189,23 @@ window.DraftBlitz = window.DraftBlitz || {};
     },
 
     /* ---------------------------------------------------------------- fx */
-    pop: function (text, bad) {
+    /* Score feedback is anchored to the card that was tapped: the eye is
+       already there, so the number does not have to be hunted for. */
+    cardEl: function (index) {
+      return UI.refs.cards.querySelector('[data-index="' + index + '"]');
+    },
+
+    pop: function (text, bad, anchor) {
       var host = UI.refs.fx;
       var node = make('div', 'pop' + (bad ? ' pop--bad' : ''), text);
-      node.style.left = (40 + Math.random() * 20) + '%';
-      node.style.top = (70 + Math.random() * 8) + '%';
+      if (anchor && anchor.getBoundingClientRect) {
+        var rect = anchor.getBoundingClientRect();
+        node.style.left = (rect.left + rect.width / 2) + 'px';
+        node.style.top = (rect.top + rect.height * 0.34) + 'px';
+      } else {
+        node.style.left = '50%';
+        node.style.top = '26%';
+      }
       host.appendChild(node);
       window.setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 900);
     },
