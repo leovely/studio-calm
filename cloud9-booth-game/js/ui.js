@@ -113,6 +113,12 @@ window.DraftBlitz = window.DraftBlitz || {};
       });
     },
 
+    /* A new round must not show the previous round's cards, even for the two
+       seconds of the READY beat. */
+    clearCards: function () {
+      UI.refs.cards.innerHTML = '';
+    },
+
     flagCard: function (index, text, ok) {
       var card = UI.refs.cards.querySelector('[data-index="' + index + '"]');
       if (!card) return;

@@ -125,6 +125,7 @@ window.DraftBlitz = window.DraftBlitz || {};
     state.run = null;
     state.lastTickSecond = 99;
 
+    UI.clearCards();
     UI.buildLineup(C.lineupSize);
     UI.setScore(0);
     UI.setStreak(0, 1);

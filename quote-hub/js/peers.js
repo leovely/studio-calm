@@ -35,7 +35,10 @@ export class PeerLoader {
     }
     const policy = originAllowed(origin, this.manifest);
     if (!policy.allowed) {
-      throw new NetworkError('peer_denied', `This page may not contact ${origin}: ${policy.reason}`);
+      const ownHost = typeof location !== 'undefined' && origin === location.origin;
+      throw new NetworkError('peer_denied', ownHost
+        ? `This page may not contact ${base}: a peer on the page's own host is bound by path, and that path is not in allowed_peers (${policy.reason}).`
+        : `This page may not contact ${origin}: ${policy.reason}`);
     }
     const key = url;
     if (this.cache.has(key)) return this.cache.get(key);
