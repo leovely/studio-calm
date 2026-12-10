@@ -1,0 +1,86 @@
+{
+  "brand": "FixWell Handywork",
+  "networks": [
+    {
+      "name": "fixwell_hands",
+      "front_man": "fixwell_quote_agent",
+      "hocon": "./fixwell_hands.network.json",
+      "description": "A reliable handyman with a published task catalog: a call-out fee plus a fixed price per task.",
+      "tags": [
+        "agentic-website",
+        "vendor-quote-agent",
+        "repair"
+      ],
+      "sample_queries": [
+        "Quote a one-bedroom move on a Saturday from a fourth-floor flat.",
+        "What do you charge for an end-of-lease clean?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://leovely.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This vendor site calls no other agent site. Agent websites listed in actions.sharedWith may call its read actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "fixwell_hands",
+    "front_man": "fixwell_quote_agent",
+    "available": false,
+    "reason": "Static bundle: a public MCP facade needs an application host."
+  },
+  "theme": {
+    "primary": "#b45309"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "fixwell_hands",
+        "front_man": "fixwell_quote_agent",
+        "aliases": [
+          "fixwell_hands",
+          "fixwell_quote_agent"
+        ],
+        "url": "fixwell_hands"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./bridge/bridge-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_rate_card",
+      "check_availability",
+      "quote_service"
+    ],
+    "sharedWith": [
+      "https://leovely.github.io",
+      "http://localhost:8080",
+      "http://127.0.0.1:8080",
+      "http://[::1]:8080"
+    ],
+    "note": "Read-only actions shared with the Harbourline Home Desk agent site. A shared write would open this site's own window; this vendor shares none."
+  }
+}
