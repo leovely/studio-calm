@@ -920,16 +920,21 @@
     ctx.drawImage(S.backdrop, 0, 0, w, h);
     A.drawWater(ctx, w, h, S.t, h * 0.455);
 
-    // scrim: dark on the left bottom, lighter where the type sits
-    const sc = ctx.createLinearGradient(0, 0, w, 0);
-    sc.addColorStop(0, 'rgba(4,12,17,0.50)');
-    sc.addColorStop(0.25, 'rgba(4,12,17,0.40)');
-    sc.addColorStop(0.40, 'rgba(4,12,17,0.38)');
-    sc.addColorStop(0.55, 'rgba(4,12,17,0.62)');
-    sc.addColorStop(0.70, 'rgba(4,12,17,0.82)');
-    sc.addColorStop(1, 'rgba(3,9,13,0.92)');
-    ctx.fillStyle = sc;
+    // even wash, then a soft light over the tea house so it stays the subject
+    ctx.fillStyle = 'rgba(4,12,17,0.52)';
     ctx.fillRect(0, 0, w, h);
+    const warm = ctx.createRadialGradient(w * 0.20, h * 0.60, h * 0.02, w * 0.20, h * 0.60, w * 0.34);
+    warm.addColorStop(0, 'rgba(242,181,68,0.16)');
+    warm.addColorStop(0.55, 'rgba(242,181,68,0.05)');
+    warm.addColorStop(1, 'rgba(242,181,68,0)');
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, 0, w * 0.6, h);
+    const rightVeil = ctx.createLinearGradient(w * 0.48, 0, w, 0);
+    rightVeil.addColorStop(0, 'rgba(3,9,13,0)');
+    rightVeil.addColorStop(0.45, 'rgba(3,9,13,0.22)');
+    rightVeil.addColorStop(1, 'rgba(3,9,13,0.42)');
+    ctx.fillStyle = rightVeil;
+    ctx.fillRect(w * 0.48, 0, w * 0.52, h);
 
     const x0 = w * 0.455;
     const titleSize = clamp(h * 0.098, 40, 108);
