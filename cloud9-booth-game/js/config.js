@@ -26,8 +26,8 @@ window.DraftBlitz = window.DraftBlitz || {};
     tiers: [
       { name: 'ROOKIE',    min: 0,    line: 'The coach wants a word.' },
       { name: 'CONTENDER', min: 2200, line: 'Good eye. The roster is starting to look real.' },
-      { name: 'ALL-STAR',  min: 4500, line: 'That is a scout’s draft board right there.' },
-      { name: 'LEGEND',    min: 7500, line: 'Clean sweep. The booth is going to remember that.' }
+      { name: 'ALL-STAR',  min: 4800, line: 'That is a scout’s draft board right there.' },
+      { name: 'LEGEND',    min: 8000, line: 'Clean sweep. The booth is going to remember that.' }
     ],
 
     /* Kiosk behaviour */
