@@ -1,0 +1,102 @@
+{
+  "vendor_id": "quayfix",
+  "vendor": "Quay Fix-It",
+  "service": "repair",
+  "currency": "USD",
+  "rating": 4.1,
+  "reviews": 61,
+  "service_area": [
+    "Harborline",
+    "Dockside",
+    "North Quay",
+    "Mill Row"
+  ],
+  "rates": {
+    "callout_fee": 30,
+    "parts_pct": 20,
+    "weekend_multiplier": 1.2,
+    "short_notice_days": 1,
+    "short_notice_multiplier": 1.15
+  },
+  "discounts": {
+    "cash_pct": 0,
+    "flexible_date_pct": 6
+  },
+  "slots_by_weekday": {
+    "mon": 2,
+    "tue": 2,
+    "wed": 1,
+    "thu": 1,
+    "fri": 1,
+    "sat": 0,
+    "sun": 0
+  },
+  "lead_time_days": 1,
+  "validity_days": 5,
+  "notes": [
+    "Parts billed 20% of labour at booking, settled on the day.",
+    "Weekday visits only."
+  ],
+  "conditions": {
+    "sat": "No Saturday visits.",
+    "sun": "No Sunday visits."
+  },
+  "public": true,
+  "updated": "2026-12-01",
+  "tasks": {
+    "shelves": {
+      "label": "Mount shelves",
+      "fee": 50,
+      "keywords": [
+        "shelf",
+        "shelves",
+        "shelving"
+      ]
+    },
+    "tv_mount": {
+      "label": "Wall-mount a TV",
+      "fee": 90,
+      "keywords": [
+        "tv",
+        "television"
+      ]
+    },
+    "door": {
+      "label": "Adjust a sticking door",
+      "fee": 65,
+      "keywords": [
+        "door",
+        "door handle"
+      ]
+    },
+    "tap": {
+      "label": "Replace a tap",
+      "fee": 80,
+      "keywords": [
+        "tap",
+        "faucet",
+        "leak"
+      ]
+    },
+    "blinds": {
+      "label": "Fit a blind",
+      "fee": 45,
+      "keywords": [
+        "blind",
+        "blinds",
+        "curtain"
+      ]
+    },
+    "flatpack": {
+      "label": "Assemble flat-pack furniture",
+      "fee": 60,
+      "keywords": [
+        "flat-pack",
+        "flatpack",
+        "wardrobe",
+        "desk",
+        "assembly"
+      ]
+    }
+  }
+}

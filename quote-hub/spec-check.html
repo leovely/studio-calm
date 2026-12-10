@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spec check — Harbourline Home Desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink:#0b1220; --muted:#64748b; --line:#e2e8f0; --ok:#0f766e; --bad:#b91c1c; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#f6f8fa; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:20px clamp(14px,4vw,40px); }
+  h1 { margin:0 0 4px; font-size:21px; }
+  p { margin:0; color:var(--muted); font-size:14px; }
+  main { padding:20px clamp(14px,4vw,40px) 60px; max-width:1100px; }
+  #status { margin:14px 0; font-size:13px; padding:10px 12px; border-radius:10px; background:#fff; border:1px solid var(--line); }
+  #status.ok { border-color:#a7f3d0; background:#ecfdf5; color:#065f46; }
+  #status.fail { border-color:#fecaca; background:#fef2f2; color:#7f1d1d; }
+  ol#results { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+  li.line { display:grid; grid-template-columns:56px 1fr; gap:4px 10px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:13.5px; }
+  li.pass .mark { color:var(--ok); font-weight:700; }
+  li.fail { border-color:#fecaca; background:#fef2f2; }
+  li.fail .mark { color:var(--bad); font-weight:700; }
+  .detail { grid-column:2; color:var(--muted); font-size:12px; font-family:ui-monospace, Menlo, Consolas, monospace; word-break:break-word; }
+  a { color:#115e59; }
+  .foot { margin-top:18px; font-size:12.5px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spec check</h1>
+  <p>Checks this site's published files and behaviour against the Worldwide Agentic Web MVP profile (0.3), in your browser. <a href="./index.html">← back to the desk</a></p>
+</header>
+<main>
+  <div id="status">Starting…</div>
+  <ol id="results"></ol>
+  <p class="foot">Nothing is booked, no key is read and no third site is contacted. The check agrees on the consent cards and declines the irreversible write once on purpose, to show the runtime owns both.</p>
+</main>
+<script type="module" src="./js/spec-check.js"></script>
+</body>
+</html>
