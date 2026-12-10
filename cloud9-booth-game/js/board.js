@@ -88,8 +88,16 @@ window.DraftBlitz = window.DraftBlitz || {};
       entry.ts = now();
       entry.sim = false;
       entries.push(entry);
-      entries = sort(entries).slice(0, MAX);
-      write(entries);
+      entries = sort(entries);
+      if (entries.length > MAX) {
+        /* drop the weakest demo row first so a real run is never pushed out */
+        var weakestSim = -1;
+        for (var i = entries.length - 1; i >= 0; i--) {
+          if (entries[i].sim) { weakestSim = i; break; }
+        }
+        if (weakestSim >= 0) entries.splice(weakestSim, 1);
+      }
+      write(entries.slice(0, MAX));
       return entry;
     },
 
@@ -111,8 +119,14 @@ window.DraftBlitz = window.DraftBlitz || {};
         sim: true, ts: now()
       };
       var entries = API.all();
-      entries.push(entry);
-      write(sort(entries).slice(0, MAX));
+      var sims = entries.filter(function (e) { return e.sim; });
+      if (sims.length >= 6) {
+        /* keep the demo board to six sample rows: replace the weakest one */
+        var weakest = sims.reduce(function (a, b) { return b.score < a.score ? b : a; });
+        entries = entries.filter(function (e) { return e !== weakest; });
+      }
+      entries = sort(entries.concat([entry]));
+      write(entries.slice(0, MAX));
       return entry;
     },
 
