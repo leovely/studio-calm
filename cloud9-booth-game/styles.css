@@ -352,8 +352,8 @@ button { cursor: pointer; }
 }
 .opcard__hero { display: grid; place-items: center; min-height: 0; overflow: hidden; }
 .opcard__hero svg {
-  width: auto; height: min(92%, 30vmin); max-width: 78%;
-  color: var(--role-color); opacity: 0.26;
+  width: min(74%, 26vmin); height: auto; aspect-ratio: 1;
+  color: var(--role-color); opacity: 0.28;
   filter: drop-shadow(0 0 26px var(--role-color));
 }
 .opcard__name {
