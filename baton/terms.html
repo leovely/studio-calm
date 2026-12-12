@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baton — Terms of Service</title>
+<meta name="description" content="Terms of service for Baton, a Forge app for Atlassian Jira and Rovo that builds handoff briefs.">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" type="image/png" href="../avatar.png">
+<style>
+  :root{
+    --cream:#FAF8F5;
+    --cream-deep:#F2EEE7;
+    --paper:#FFFFFF;
+    --navy:#1E293B;
+    --navy-soft:#334155;
+    --sage:#64748B;
+    --line:rgba(30,41,59,.10);
+    --shadow:0 1px 2px rgba(30,41,59,.04), 0 12px 32px -18px rgba(30,41,59,.28);
+    --radius:22px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--navy);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(900px 520px at 82% -10%, rgba(148,163,160,.16), transparent 70%),
+      radial-gradient(700px 460px at -10% 12%, rgba(100,116,139,.10), transparent 70%);
+  }
+  main{
+    position:relative;
+    z-index:1;
+    max-width:760px;
+    margin:0 auto;
+    padding:56px 24px 80px;
+  }
+  nav{font-size:14px;letter-spacing:.02em;margin-bottom:36px}
+  nav a{color:var(--sage);text-decoration:none}
+  nav a:hover{color:var(--navy)}
+  header{margin-bottom:36px}
+  .eyebrow{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    color:var(--sage);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(30px,5vw,42px);
+    line-height:1.2;
+    margin:0 0 12px;
+    letter-spacing:-.01em;
+  }
+  .updated{font-size:14px;color:var(--navy-soft);margin:0}
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:32px 32px 8px;
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:21px;
+    line-height:1.35;
+    margin:32px 0 10px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+  }
+  .card h2:first-child{margin-top:0;padding-top:0;border-top:0}
+  p{margin:0 0 16px}
+  ul{margin:0 0 18px;padding-left:20px}
+  li{margin:0 0 8px}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.9em;
+    background:var(--cream-deep);
+    padding:1px 6px;
+    border-radius:5px;
+  }
+  a{color:var(--navy)}
+  footer{
+    margin-top:40px;
+    font-size:14px;
+    color:var(--sage);
+    text-align:center;
+  }
+  footer a{color:var(--sage)}
+  @media (max-width:520px){
+    main{padding:36px 18px 60px}
+    .card{padding:24px 20px 4px;border-radius:18px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">&larr; Baton</a> · <a href="privacy.html">Privacy Policy</a></nav>
+
+  <header>
+    <p class="eyebrow">Baton · Forge app for Atlassian</p>
+    <h1>Terms of Service</h1>
+    <p class="updated">Last updated 13 December 2026</p>
+  </header>
+
+  <div class="card">
+    <h2>1. The app</h2>
+    <p>
+      Baton is a Forge app for Atlassian Jira and Rovo, published by an independent developer
+      ("we", "us"). It builds a handoff brief for a Jira work item — status, decisions, linked work,
+      who knows it, a readiness score, and suggested next steps — and can post that brief as a Jira
+      comment when the user confirms.
+    </p>
+
+    <h2>2. Your agreement</h2>
+    <p>
+      By installing or using Baton, you agree to these terms on behalf of the Atlassian site you install
+      it on. If you do not agree, do not install or use the app. Your use of Atlassian products is also
+      governed by your agreement with Atlassian.
+    </p>
+
+    <h2>3. Licence and acceptable use</h2>
+    <p>
+      We grant you a non-exclusive, non-transferable, revocable right to use Baton within your Atlassian
+      site for your own internal business purposes, for as long as the app is installed.
+    </p>
+    <p>You agree not to:</p>
+    <ul>
+      <li>copy, resell, sublicense, or redistribute the app or its code except as permitted by its licence;</li>
+      <li>reverse engineer the app except where that restriction is not permitted by law;</li>
+      <li>use the app to break any law, or to access data you are not authorised to access in Jira;</li>
+      <li>attempt to disrupt, overload, or probe the app or Atlassian infrastructure.</li>
+    </ul>
+
+    <h2>4. Data</h2>
+    <p>
+      Baton reads Jira and Teamwork Graph data with the permissions described at installation and the
+      permissions of the person using it, and writes only to Jira comments the user confirms. It stores
+      no data of its own. See the <a href="privacy.html">Privacy Policy</a> for details.
+    </p>
+
+    <h2>5. Your responsibilities</h2>
+    <p>
+      You are responsible for the content of any handoff note Baton posts on your behalf, for who on your
+      site installs and uses the app, and for meeting any internal or legal requirements that apply to
+      the data in your Jira site. Baton summarises existing data; it does not verify that the data is
+      accurate or complete.
+    </p>
+
+    <h2>6. Availability and changes</h2>
+    <p>
+      The app is provided as is and as available. We may update, change, or discontinue features, and may
+      suspend the app for maintenance or if required to by Atlassian or by law. We aim to keep the app
+      working on current Atlassian platform versions but cannot guarantee uninterrupted availability.
+    </p>
+
+    <h2>7. Disclaimer of warranties</h2>
+    <p>
+      To the fullest extent permitted by law, Baton is provided without warranties of any kind, express
+      or implied, including fitness for a particular purpose, accuracy, and non-infringement. Any brief,
+      score, or suggestion the app produces is informational and is not professional, legal, or
+      management advice.
+    </p>
+
+    <h2>8. Limitation of liability</h2>
+    <p>
+      To the fullest extent permitted by law, we are not liable for indirect, incidental, special,
+      consequential, or punitive damages, or for lost profits, data, or business, arising from your use
+      of or inability to use the app. Where liability cannot be excluded, it is limited to the amount you
+      paid for the app in the twelve months before the claim, which for a free app is zero.
+    </p>
+
+    <h2>9. Termination</h2>
+    <p>
+      You may stop using Baton at any time by uninstalling it from your Atlassian site. We may suspend or
+      end access if these terms are breached. Sections that by their nature should survive termination —
+      including data, disclaimers, limitation of liability, and governing law — survive.
+    </p>
+
+    <h2>10. Intellectual property</h2>
+    <p>
+      The app, including its code, prompts, and design, remains our property. Your Jira data remains
+      yours. These terms grant no rights to either beyond what is stated here.
+    </p>
+
+    <h2>11. Governing law</h2>
+    <p>
+      These terms are governed by the laws of the Republic of Korea, without regard to conflict-of-law
+      rules. Courts in Seoul have jurisdiction over disputes, unless mandatory local law gives you
+      another forum.
+    </p>
+
+    <h2>12. Changes to these terms</h2>
+    <p>
+      We may update these terms. The current version is always published on this page with its date.
+      Continuing to use the app after a change means you accept the updated terms.
+    </p>
+
+    <h2>13. Contact</h2>
+    <p>
+      <a href="mailto:shinhye7425@gmail.com">shinhye7425@gmail.com</a>
+    </p>
+  </div>
+
+  <footer>
+    Baton · <a href="privacy.html">Privacy Policy</a> · <a href="mailto:shinhye7425@gmail.com">Contact</a>
+  </footer>
+</main>
+</body>
+</html>

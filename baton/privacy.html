@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baton — Privacy Policy</title>
+<meta name="description" content="Privacy policy for Baton, a Forge app for Atlassian Jira and Rovo that builds handoff briefs.">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" type="image/png" href="../avatar.png">
+<style>
+  :root{
+    --cream:#FAF8F5;
+    --cream-deep:#F2EEE7;
+    --paper:#FFFFFF;
+    --navy:#1E293B;
+    --navy-soft:#334155;
+    --sage:#64748B;
+    --line:rgba(30,41,59,.10);
+    --shadow:0 1px 2px rgba(30,41,59,.04), 0 12px 32px -18px rgba(30,41,59,.28);
+    --radius:22px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--navy);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(900px 520px at 82% -10%, rgba(148,163,160,.16), transparent 70%),
+      radial-gradient(700px 460px at -10% 12%, rgba(100,116,139,.10), transparent 70%);
+  }
+  main{
+    position:relative;
+    z-index:1;
+    max-width:760px;
+    margin:0 auto;
+    padding:56px 24px 80px;
+  }
+  nav{font-size:14px;letter-spacing:.02em;margin-bottom:36px}
+  nav a{color:var(--sage);text-decoration:none}
+  nav a:hover{color:var(--navy)}
+  header{margin-bottom:36px}
+  .eyebrow{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    color:var(--sage);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(30px,5vw,42px);
+    line-height:1.2;
+    margin:0 0 12px;
+    letter-spacing:-.01em;
+  }
+  .updated{font-size:14px;color:var(--navy-soft);margin:0}
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:32px 32px 8px;
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:21px;
+    line-height:1.35;
+    margin:32px 0 10px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+  }
+  .card h2:first-child{margin-top:0;padding-top:0;border-top:0}
+  p{margin:0 0 16px}
+  ul{margin:0 0 18px;padding-left:20px}
+  li{margin:0 0 8px}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.9em;
+    background:var(--cream-deep);
+    padding:1px 6px;
+    border-radius:5px;
+  }
+  a{color:var(--navy)}
+  footer{
+    margin-top:40px;
+    font-size:14px;
+    color:var(--sage);
+    text-align:center;
+  }
+  footer a{color:var(--sage)}
+  @media (max-width:520px){
+    main{padding:36px 18px 60px}
+    .card{padding:24px 20px 4px;border-radius:18px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">&larr; Baton</a> · <a href="terms.html">Terms of Service</a></nav>
+
+  <header>
+    <p class="eyebrow">Baton · Forge app for Atlassian</p>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated 13 December 2026</p>
+  </header>
+
+  <div class="card">
+    <h2>Short version</h2>
+    <p>
+      Baton runs entirely inside Atlassian Forge. It reads the Jira and Teamwork Graph data it needs
+      to build a handoff brief, and writes to Jira only when the person using it approves the write.
+      It does not store, cache, or send personal data anywhere outside Atlassian, and it makes no calls
+      to services outside Atlassian.
+    </p>
+
+    <h2>What Baton reads</h2>
+    <p>
+      When someone asks Baton for a handoff brief, Baton reads, with that person's own permissions and
+      the permissions granted at installation:
+    </p>
+    <ul>
+      <li>the Jira work item they name — summary, status, assignee, reporter, labels, issue links, and comments;</li>
+      <li>related data from Atlassian Teamwork Graph — linked pull requests, deployments, goals, teams, and pages that the graph returns for that work item;</li>
+      <li>Atlassian account and team information needed to show who has touched the work (names and account identifiers).</li>
+    </ul>
+    <p>
+      Baton reads only for the item or person named in each request. It does not crawl a site, index
+      content in the background, or read anything the requesting user cannot already see in Jira.
+    </p>
+
+    <h2>What Baton writes</h2>
+    <p>
+      Baton writes one thing: a comment on the Jira work item, and only through the
+      <code>draft-handoff-note</code> tool, which is declared as an update action so Rovo asks for
+      confirmation before anything is posted. Nothing is written to Jira unless the user confirms.
+    </p>
+
+    <h2>What Baton stores</h2>
+    <p>
+      Nothing. Baton has no database, no Forge key-value or SQL storage, no file storage, and no
+      external logging. Each brief is generated on request from Atlassian data and returned to the
+      conversation; it is not retained by the app afterwards.
+    </p>
+
+    <h2>Data sharing and transfers</h2>
+    <p>
+      Baton does not sell, rent, or share data with third parties, and does not transfer data outside
+      Atlassian. It uses no third-party analytics, advertising, or tracking.
+    </p>
+
+    <h2>Platform data handling</h2>
+    <p>
+      Baton is built on Atlassian Forge and is listed as eligible to run on Atlassian infrastructure.
+      Atlassian's own platform terms and privacy policy also apply to the data held in your Atlassian
+      products.
+    </p>
+
+    <h2>Retention and removal</h2>
+    <p>
+      Because Baton stores no data of its own, there is nothing for it to retain. Uninstalling the app
+      ends its access immediately. A handoff note that Baton posted is an ordinary Jira comment and stays
+      on the issue until someone deletes it in Jira, the same as any other comment.
+    </p>
+
+    <h2>Permissions and administrator approval</h2>
+    <p>
+      Installing Baton requires an organization administrator's approval, because the app requests
+      read access to Teamwork Graph data along with Jira work and user read/write access. If a site
+      cannot grant graph access, Baton still works from Jira data alone and says so in the brief.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      Questions about this policy or about data handled by Baton:
+      <a href="mailto:shinhye7425@gmail.com">shinhye7425@gmail.com</a>.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      If this policy changes, the new version is published on this page with a new date.
+    </p>
+  </div>
+
+  <footer>
+    Baton · <a href="terms.html">Terms of Service</a> · <a href="mailto:shinhye7425@gmail.com">Contact</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baton — AI handoff briefs for Jira &amp; Rovo</title>
+<meta name="description" content="Baton turns the context behind a Jira work item into a handoff brief — decisions, linked work, who knows it, readiness score — in Rovo, in Jira, and to any MCP agent.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Baton — AI handoff briefs for Jira &amp; Rovo">
+<meta property="og:description" content="A handoff brief anyone can pick up: where it stands, what was decided, what's linked, who knows it, and the next three moves.">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" type="image/png" href="../avatar.png">
+<style>
+  :root{
+    --cream:#FAF8F5;
+    --cream-deep:#F2EEE7;
+    --paper:#FFFFFF;
+    --navy:#1E293B;
+    --navy-soft:#334155;
+    --sage:#64748B;
+    --line:rgba(30,41,59,.10);
+    --shadow:0 1px 2px rgba(30,41,59,.04), 0 12px 32px -18px rgba(30,41,59,.28);
+    --radius:22px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--navy);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(900px 520px at 82% -10%, rgba(148,163,160,.16), transparent 70%),
+      radial-gradient(700px 460px at -10% 12%, rgba(100,116,139,.10), transparent 70%);
+  }
+  main{
+    position:relative;
+    z-index:1;
+    max-width:800px;
+    margin:0 auto;
+    padding:64px 24px 80px;
+  }
+  .eyebrow{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.16em;
+    color:var(--sage);
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:clamp(34px,6vw,54px);
+    line-height:1.12;
+    margin:0 0 18px;
+    letter-spacing:-.01em;
+  }
+  .lede{font-size:19px;color:var(--navy-soft);margin:0 0 32px;max-width:620px}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:16px;
+    margin:0 0 36px;
+  }
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    padding:22px 22px 18px;
+  }
+  .card h2{
+    font-family:var(--serif);
+    font-weight:500;
+    font-size:18px;
+    margin:0 0 8px;
+  }
+  .card p{font-size:15px;color:var(--navy-soft);margin:0}
+  .links{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
+  .links a{
+    color:var(--sage);
+    text-decoration:none;
+    border-bottom:1px solid var(--line);
+    padding-bottom:2px;
+  }
+  .links a:hover{color:var(--navy)}
+  footer{margin-top:48px;font-size:13px;color:var(--sage)}
+  @media (max-width:520px){
+    main{padding:44px 18px 60px}
+    .lede{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Codegeist 2026 · Forge app for Atlassian</p>
+  <h1>Baton</h1>
+  <p class="lede">
+    Baton turns the context behind a Jira work item — decisions, linked pull requests, goals, and who
+    really knows it — into a handoff brief anyone can pick up.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Where it stands</h2>
+      <p>Status, assignee, last update, and recent transitions, in one place.</p>
+    </div>
+    <div class="card">
+      <h2>What's been decided</h2>
+      <p>Decision lines quoted from comments, with date and author.</p>
+    </div>
+    <div class="card">
+      <h2>What's linked</h2>
+      <p>Pull requests, deployments, goals and links from Teamwork Graph.</p>
+    </div>
+    <div class="card">
+      <h2>Who knows it</h2>
+      <p>Everyone who touched the work, with a single-person-knowledge warning.</p>
+    </div>
+    <div class="card">
+      <h2>Readiness 0–100</h2>
+      <p>An itemised handoff score that shows exactly where the gaps are.</p>
+    </div>
+    <div class="card">
+      <h2>Three ways in</h2>
+      <p>A Rovo agent, Atlassian MCP tools for any MCP client, and a Jira comment.</p>
+    </div>
+  </div>
+
+  <p class="links">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="mailto:shinhye7425@gmail.com">Contact</a>
+  </p>
+
+  <footer>Baton is an independent Forge app. It runs inside Atlassian and stores no data of its own.</footer>
+</main>
+</body>
+</html>
