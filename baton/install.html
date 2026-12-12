@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Baton — Atlassian Jira</title>
+<meta name="description" content="Install Baton, the handoff-brief app for Jira and Rovo.">
+<meta http-equiv="refresh" content="3; url=https://developer.atlassian.com/console/install/47137f14-b1f8-4e29-928d-7f7d8fa45c58?signature=AYABeErQ3QEhKmSkGHIxqI4doVAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBXqT5afSsDQDlLW2JUBsEMwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLzynIiKjbtBRVAiowIBEIA705GItIZ%2BstfYFIEJ8IypfGCHXNQilT6JOex9XCY65rwoOR7%2BJDSpLfQpwBFKDQKCYYbYBY1yJtAhUFkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGrJ0DCRp69jgsnhS0Bll7CAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM2E%2BlmTEHYsjOQyJkAgEQgDuJA3%2BYmYcXS4aCxPPKnwcy%2BSxdWH9cqTWHdcTEdnNeTKJeRNxgsCWvpPNla4ikVVqTufwp6f6L6DD8QQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZzoXBimxPQVA3%2BztW91TJUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzzigTkCWCXGaOKtDsCARCAO%2FerGFukJK0jlZAPAlg9A%2BJEi96HEcEi9whmK0zRWAcBPlPEh%2BK7yqzQGvUscx48GThQENPvexx5Z%2BWgAgAAAAAMAAAQAAAAAAAAAAAAAAAAADpwtYrslSrRi8m9GabqPtb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLp9f30kZASnqDNG8xsxDBknHv505Tj5bLeDuumKj1WVf95HPJ46sijFjHLuAFOo1SJAS4Nz5ZmK8F5fIyUENXfXfo%3D&product=jira">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" type="image/png" href="../avatar.png">
+<style>
+  :root{
+    --cream:#FAF8F5; --paper:#FFFFFF; --navy:#1E293B; --navy-soft:#334155;
+    --sage:#64748B; --line:rgba(30,41,59,.10);
+    --shadow:0 1px 2px rgba(30,41,59,.04), 0 12px 32px -18px rgba(30,41,59,.28);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--navy);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+    radial-gradient(900px 520px at 82% -10%, rgba(148,163,160,.16), transparent 70%),
+    radial-gradient(700px 460px at -10% 12%, rgba(100,116,139,.10), transparent 70%);}
+  main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:64px 24px 80px}
+  .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--sage);margin:0 0 12px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,5vw,42px);line-height:1.2;margin:0 0 14px}
+  .lede{color:var(--navy-soft);margin:0 0 28px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 24px}
+  a.button{
+    display:inline-block;background:var(--navy);color:#fff;text-decoration:none;
+    padding:13px 22px;border-radius:999px;font-size:15px;font-weight:500;letter-spacing:.01em;
+  }
+  a.button:hover{background:#0f172a}
+  .hint{font-size:14px;color:var(--sage);margin:16px 0 0}
+  .raw{font-size:12px;color:var(--sage);word-break:break-all;margin:18px 0 0;line-height:1.5}
+  .raw a{color:var(--sage)}
+  footer{margin-top:32px;font-size:14px;color:var(--sage);text-align:center}
+  footer a{color:var(--sage)}
+  @media (max-width:520px){main{padding:40px 18px 60px}.card{padding:22px 20px 18px;border-radius:18px}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Baton · Forge app for Atlassian Jira</p>
+  <h1>Install Baton</h1>
+  <p class="lede">
+    You are being sent to the Atlassian installation page. An organization administrator needs to
+    approve the Teamwork Graph read scopes — Jira only, no Confluence required.
+  </p>
+
+  <div class="card">
+    <a class="button" href="https://developer.atlassian.com/console/install/47137f14-b1f8-4e29-928d-7f7d8fa45c58?signature=AYABeErQ3QEhKmSkGHIxqI4doVAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBXqT5afSsDQDlLW2JUBsEMwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLzynIiKjbtBRVAiowIBEIA705GItIZ%2BstfYFIEJ8IypfGCHXNQilT6JOex9XCY65rwoOR7%2BJDSpLfQpwBFKDQKCYYbYBY1yJtAhUFkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGrJ0DCRp69jgsnhS0Bll7CAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM2E%2BlmTEHYsjOQyJkAgEQgDuJA3%2BYmYcXS4aCxPPKnwcy%2BSxdWH9cqTWHdcTEdnNeTKJeRNxgsCWvpPNla4ikVVqTufwp6f6L6DD8QQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZzoXBimxPQVA3%2BztW91TJUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzzigTkCWCXGaOKtDsCARCAO%2FerGFukJK0jlZAPAlg9A%2BJEi96HEcEi9whmK0zRWAcBPlPEh%2BK7yqzQGvUscx48GThQENPvexx5Z%2BWgAgAAAAAMAAAQAAAAAAAAAAAAAAAAADpwtYrslSrRi8m9GabqPtb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLp9f30kZASnqDNG8xsxDBknHv505Tj5bLeDuumKj1WVf95HPJ46sijFjHLuAFOo1SJAS4Nz5ZmK8F5fIyUENXfXfo%3D&product=jira">Continue to Atlassian</a>
+    <p class="hint">This page forwards automatically in a few seconds.</p>
+    <p class="raw">
+      If the button does not work, copy this address into your browser:<br>
+      <a href="https://developer.atlassian.com/console/install/47137f14-b1f8-4e29-928d-7f7d8fa45c58?signature=AYABeErQ3QEhKmSkGHIxqI4doVAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBXqT5afSsDQDlLW2JUBsEMwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLzynIiKjbtBRVAiowIBEIA705GItIZ%2BstfYFIEJ8IypfGCHXNQilT6JOex9XCY65rwoOR7%2BJDSpLfQpwBFKDQKCYYbYBY1yJtAhUFkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGrJ0DCRp69jgsnhS0Bll7CAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM2E%2BlmTEHYsjOQyJkAgEQgDuJA3%2BYmYcXS4aCxPPKnwcy%2BSxdWH9cqTWHdcTEdnNeTKJeRNxgsCWvpPNla4ikVVqTufwp6f6L6DD8QQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAZzoXBimxPQVA3%2BztW91TJUAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAzzigTkCWCXGaOKtDsCARCAO%2FerGFukJK0jlZAPAlg9A%2BJEi96HEcEi9whmK0zRWAcBPlPEh%2BK7yqzQGvUscx48GThQENPvexx5Z%2BWgAgAAAAAMAAAQAAAAAAAAAAAAAAAAADpwtYrslSrRi8m9GabqPtb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLp9f30kZASnqDNG8xsxDBknHv505Tj5bLeDuumKj1WVf95HPJ46sijFjHLuAFOo1SJAS4Nz5ZmK8F5fIyUENXfXfo%3D&product=jira">the Atlassian installation link</a>
+    </p>
+  </div>
+
+  <footer>
+    Baton · <a href="./">About</a> · <a href="privacy.html">Privacy Policy</a> ·
+    <a href="terms.html">Terms of Service</a>
+  </footer>
+</main>
+</body>
+</html>
