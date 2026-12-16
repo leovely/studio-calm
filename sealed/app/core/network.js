@@ -84,7 +84,16 @@ export async function submit(builder, keypair) {
     if (landed) return landed;
     // Fall back to the SDK's own transport (different connection settings).
     const server = new (sdk().Horizon.Server)(HORIZON);
-    return server.submitTransaction(tx);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      return await Promise.race([
+        server.submitTransaction(tx),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('트랜잭션 전송 응답 시간 초과 (30초). 네트워크 상태를 확인한 뒤 새로고침해 주세요.')), 30000)),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
   throw new Error('트랜잭션 전송 실패 (404)');
 }

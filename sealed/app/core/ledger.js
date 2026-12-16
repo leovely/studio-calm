@@ -1,5 +1,5 @@
 // SEALED — read the on-chain state of a deal (plain Horizon REST reads).
-import { horizonGet } from './network.js?v=20261216e';
+import { horizonGet } from './network.js?v=20261216f';
 
 export async function balancesFor(claimant) {
   const body = await horizonGet(`/claimable_balances?claimant=${encodeURIComponent(claimant)}&limit=50&order=desc`, 15000);
