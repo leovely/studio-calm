@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEALED — 납품하면 결제되는 계약</title>
+<style>
+  :root {
+    --bg: #0f1216; --card: #171c22; --line: #262d36; --text: #e8edf3; --muted: #9aa7b4;
+    --accent: #45d6a4; --accent-dim: #1d4d3e; --warn: #ffcc66; --danger: #ff7a7a;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f7f8fa; --card: #ffffff; --line: #e2e6ec; --text: #131820; --muted: #5d6875;
+            --accent: #0f8f6b; --accent-dim: #d8f3ea; --warn: #8a5b00; --danger: #b3261e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+         line-height: 1.55; }
+  header { padding: 22px 18px 10px; max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: .5px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.testnet { border-color: var(--warn); color: var(--warn); }
+  main { max-width: 760px; margin: 0 auto; padding: 0 18px 60px; }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  h3 { font-size: 14px; margin: 16px 0 6px; color: var(--muted); font-weight: 600; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line);
+                  background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; }
+  input[readonly] { color: var(--muted); }
+  button { font-family: inherit; font-size: 14px; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line);
+           background: var(--bg); color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #04150f; font-weight: 700; }
+  button.primary:disabled, button:disabled { opacity: .45; cursor: not-allowed; }
+  button.tiny { padding: 5px 9px; font-size: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+  .muted { color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+  .pill.locked { border-color: var(--warn); color: var(--warn); }
+  .pill.claimable { border-color: var(--accent); color: var(--accent); }
+  .pill.settled { color: var(--muted); }
+  #log { margin-top: 10px; font-size: 12px; }
+  #log .entry { border-top: 1px dashed var(--line); padding: 8px 0; }
+  a { color: var(--accent); }
+  .notice { font-size: 12px; color: var(--muted); border-left: 3px solid var(--warn); padding-left: 10px; margin: 10px 0; }
+  footer { max-width: 760px; margin: 0 auto; padding: 0 18px 40px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="badges">
+    <span class="badge testnet">TESTNET ONLY · 실자금 없음</span>
+    <span class="badge">classic operations · no smart contract</span>
+    <span class="badge">non-custodial</span>
+  </div>
+  <h1>SEAL<span>ED</span></h1>
+  <p class="sub">납품하면 결제되는 계약. 브랜드가 마일스톤별 대금을 미리 잠그고, 촬영·납품 시각이 되면 크리에이터가 바로 수령합니다. 납품 파일의 SHA-256이 <b>입금 트랜잭션 메모</b>에 그대로 실립니다.</p>
+  <div class="row">
+    <a class="badge" href="verify.html">검증기 열기</a>
+    <a class="badge" href="tests/">테스트 러너</a>
+    <span class="badge" id="net-status">네트워크 확인 중…</span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. 지갑 <span class="muted">(테스트넷 전용)</span></h2>
+    <div class="grid2">
+      <div>
+        <h3>브랜드 (대금 예치·회수)</h3>
+        <div class="mono" id="brand-addr">—</div>
+        <div class="muted" id="brand-bal">—</div>
+        <div class="row" style="margin-top:8px">
+          <button id="brand-new" class="tiny">새 지갑</button>
+          <button id="brand-fund" class="tiny">Friendbot 충전</button>
+          <button id="brand-refresh" class="tiny">새로고침</button>
+        </div>
+      </div>
+      <div>
+        <h3>크리에이터 (수령)</h3>
+        <div class="mono" id="creator-addr">—</div>
+        <div class="muted" id="creator-bal">—</div>
+        <div class="row" style="margin-top:8px">
+          <button id="creator-new" class="tiny">새 지갑</button>
+          <button id="creator-fund" class="tiny">Friendbot 충전</button>
+          <button id="creator-refresh" class="tiny">새로고침</button>
+        </div>
+      </div>
+    </div>
+    <p class="notice">데모 키는 이 브라우저의 localStorage에만 저장됩니다. 테스트넷 전용 키이며 실서비스는 지갑(Freighter 등) 연동으로 대체됩니다.</p>
+  </section>
+
+  <section class="card" id="create-card">
+    <h2>2. 딜 만들기 — 한 트랜잭션에 3개 마일스톤 원자 예치</h2>
+    <label for="deal-title">딜 이름</label>
+    <input id="deal-title" value="롯데백화점 팝업 릴스 6편">
+    <label for="creator-input">크리에이터 주소 (G…)</label>
+    <input id="creator-input" placeholder="크리에이터 지갑 주소">
+    <div class="row" style="margin-top:8px">
+      <button id="use-creator" class="tiny">내 크리에이터 지갑 사용</button>
+      <button id="demo-times" class="tiny">데모 시각 채우기 (−1분 / +2분 / +3분)</button>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>마일스톤</th><th>금액 (XLM)</th><th>해제 시각 (KST)</th></tr></thead>
+      <tbody>
+        <tr><td>계약금</td><td><input id="amt-deposit" value="25"></td><td><input id="unlock-deposit" type="datetime-local"></td></tr>
+        <tr><td>촬영</td><td><input id="amt-shoot" value="35"></td><td><input id="unlock-shoot" type="datetime-local"></td></tr>
+        <tr><td>납품</td><td><input id="amt-deliver" value="40"></td><td><input id="unlock-deliver" type="datetime-local"></td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button id="deposit-btn" class="primary">예치하고 딜 링크 만들기</button>
+      <span class="muted" id="deposit-note">브랜드 지갑으로 서명합니다.</span>
+    </div>
+  </section>
+
+  <section class="card" id="deal-card" hidden>
+    <h2 id="deal-head">딜</h2>
+    <div class="muted" id="deal-meta"></div>
+    <table style="margin-top:10px">
+      <thead><tr><th>마일스톤</th><th>금액</th><th>상태</th><th>동작</th></tr></thead>
+      <tbody id="deal-rows"></tbody>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button id="refresh-deal" class="tiny">온체인 상태 새로고침</button>
+      <button id="copy-link" class="tiny">딜 링크 복사</button>
+    </div>
+    <h3>납품 파일 (SHA-256 → 메모)</h3>
+    <input id="file-deliver" type="file">
+    <div class="muted" id="file-hash">파일을 고르면 해시가 표시됩니다. 납품 마일스톤 수령에는 파일이 필요합니다.</div>
+    <div id="log"></div>
+  </section>
+</main>
+
+<footer>
+  <p>SEALED는 보관자가 없는(non-custodial) 결제 레일입니다. 자금은 어느 순간에도 이 페이지가 아니라 Stellar 원장의 Claimable Balance에 있습니다. 페이지가 사라져도 수령·회수는 가능합니다.</p>
+  <p>한계: 메모의 납품 해시는 네트워크가 강제하지 않습니다(앱과 제3자 검증기가 강제). 품질 분쟁은 해결하지 않습니다. 테스트넷 전용.</p>
+</footer>
+
+<script src="app/vendor/stellar-sdk.min.js"></script>
+<script type="module" src="app/ui/app.js"></script>
+</body>
+</html>

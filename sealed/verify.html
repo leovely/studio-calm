@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEALED — 납품 검증기</title>
+<style>
+  :root { --bg:#0f1216; --card:#171c22; --line:#262d36; --text:#e8edf3; --muted:#9aa7b4; --accent:#45d6a4; --ok:#45d6a4; --bad:#ff7a7a; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f7f8fa; --card:#fff; --line:#e2e6ec; --text:#131820; --muted:#5d6875; --accent:#0f8f6b; --ok:#0f8f6b; --bad:#b3261e; } }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; line-height:1.55; }
+  main { max-width:720px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  p.sub { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input { width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--text); font-size:14px; }
+  button { font-family:inherit; font-size:14px; padding:9px 14px; border-radius:9px; border:1px solid var(--line); background:var(--bg); color:var(--text); cursor:pointer; margin-top:10px; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
+  .verdict { font-size:16px; font-weight:700; margin-top:12px; }
+  .verdict.ok { color:var(--ok); }
+  .verdict.bad { color:var(--bad); }
+  a { color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  td { padding:6px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { color:var(--muted); width:38%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>납품 검증기</h1>
+  <p class="sub">파일 하나와 트랜잭션 해시 하나만 있으면, 누구나 “이 납품이 이 결제와 같은 트랜잭션인지”를 재검증할 수 있습니다. 서버도 로그인도 필요 없습니다.</p>
+
+  <section>
+    <label for="tx">입금 트랜잭션 해시</label>
+    <input id="tx" placeholder="예: 3f9c… (64자)" class="mono">
+    <label for="file">납품 파일</label>
+    <input id="file" type="file">
+    <button id="run">검증하기</button>
+    <div id="verdict" class="verdict"></div>
+    <table id="facts"></table>
+  </section>
+
+  <p class="muted" style="font-size:12px;color:var(--muted)">메모 해시는 Stellar 네트워크가 강제하지 않습니다. 이 검증기는 “앱이 실제로 그 해시를 메모에 실어 결제했는가”를 확인합니다. <a href="index.html">← 앱으로</a></p>
+</main>
+<script src="app/vendor/stellar-sdk.min.js"></script>
+<script type="module">
+import * as N from './app/core/network.js';
+import * as L from './app/core/ledger.js';
+import * as H from './app/core/hash.js';
+
+const $ = (id) => document.getElementById(id);
+
+$('run').onclick = async () => {
+  const hash = $('tx').value.trim();
+  const file = $('file').files && $('file').files[0];
+  const verdict = $('verdict');
+  const facts = $('facts');
+  facts.innerHTML = '';
+  verdict.className = 'verdict';
+  verdict.textContent = '확인 중…';
+  const row = (k, v) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${k}</td><td class="mono">${v}</td>`;
+    facts.appendChild(tr);
+  };
+  try {
+    if (!/^[0-9a-f]{64}$/i.test(hash)) throw new Error('트랜잭션 해시는 64자 16진수입니다.');
+    const tx = await L.readTransaction(hash);
+    row('트랜잭션', `<a href="${N.explorerTx(tx.hash)}" target="_blank" rel="noopener">${tx.hash.slice(0, 24)}…</a>`);
+    row('원장', String(tx.ledger));
+    row('성공', tx.successful ? '예' : '아니오');
+    row('메모 타입', tx.memoType || '(없음)');
+    row('메모', tx.memo || '(없음)');
+    if (!file) {
+      verdict.textContent = '트랜잭션은 확인했습니다. 파일을 넣으면 해시 일치까지 대조합니다.';
+      return;
+    }
+    const fh = await H.hashFile(file);
+    row('파일 해시', fh.hex);
+    row('파일', `${fh.name} · ${fh.size} bytes`);
+    const match = tx.memoType === 'hash' && String(tx.memo).toLowerCase() === fh.hex.toLowerCase();
+    verdict.className = 'verdict ' + (match ? 'ok' : 'bad');
+    verdict.textContent = match ? '일치 — 이 결제의 메모가 이 파일의 SHA-256입니다.' : '불일치 — 이 파일은 이 트랜잭션의 납품 증빙이 아닙니다.';
+  } catch (e) {
+    verdict.className = 'verdict bad';
+    verdict.textContent = `검증 실패: ${N.explainError(e)}`;
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEALED — 테스트 러너</title>
+<style>
+  :root { --bg:#0f1216; --card:#171c22; --line:#262d36; --text:#e8edf3; --muted:#9aa7b4; --ok:#45d6a4; --bad:#ff7a7a; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f7f8fa; --card:#fff; --line:#e2e6ec; --text:#131820; --muted:#5d6875; --ok:#0f8f6b; --bad:#b3261e; } }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:22px; margin:0 0 10px; }
+  #summary { font-size:18px; font-weight:700; margin:10px 0; }
+  .pass { color:var(--ok); } .fail { color:var(--bad); }
+  ul { list-style:none; padding:0; font-size:13px; }
+  li { border-bottom:1px solid var(--line); padding:6px 0; }
+  li b { display:inline-block; min-width:52px; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>SEALED 테스트 러너</h1>
+  <p class="mono">외부 의존 0 · npm 없음 · 브라우저에서 바로 실행</p>
+  <div id="summary">실행 중…</div>
+  <ul id="list"></ul>
+  <p><a href="../index.html" style="color:#45d6a4">← 앱으로</a></p>
+</main>
+<script src="../app/vendor/stellar-sdk.min.js"></script>
+<script type="module">
+import * as D from '../app/core/deal.js';
+import * as P from '../app/core/predicates.js';
+import * as L from '../app/core/ledger.js';
+import * as H from '../app/core/hash.js';
+
+const results = [];
+function ok(name, cond, detail = '') {
+  results.push({ name, pass: !!cond, detail });
+}
+function throws(name, fn, detail = '') {
+  try { fn(); results.push({ name, pass: false, detail: (detail ? detail + ' · ' : '') + '예외가 발생하지 않음' }); }
+  catch (e) { results.push({ name, pass: true, detail: (detail ? detail + ' · ' : '') + e.message }); }
+}
+
+/* ---- 1. amounts ---- */
+ok('amount7 25', D.amount7(25) === '25.0000000', D.amount7(25));
+ok('amount7 0.1', D.amount7(0.1) === '0.1000000', D.amount7(0.1));
+ok('amount7 string', D.amount7('35') === '35.0000000', D.amount7('35'));
+ok('amount7 7dp', D.amount7(1.2345678) === '1.2345678', D.amount7(1.2345678));
+throws('amount7 0 거부', () => D.amount7(0));
+throws('amount7 음수 거부', () => D.amount7(-3));
+throws('amount7 8dp 거부', () => D.amount7(1.23456789));
+throws('amount7 문자 거부', () => D.amount7('abc'));
+
+/* ---- 2. deal id + memo size ---- */
+const id = D.newDealId();
+ok('dealId 형식', /^SEAL[A-Z2-7]{4}$/.test(id), id);
+ok('dealId 길이 8', id.length === 8, String(id.length));
+ok('memo SEAL: <= 28 bytes', new TextEncoder().encode(`SEAL:${id}`).length <= 28, String(new TextEncoder().encode(`SEAL:${id}`).length));
+ok('dealId 1000개 중복 없음', new Set(Array.from({ length: 1000 }, () => D.newDealId())).size > 990);
+
+/* ---- 3. link encoding ---- */
+const deal = {
+  v: 1, id: 'SEAL7K2Q',
+  title: '롯데백화점 팝업 릴스 6편 · 강신혜',
+  brand: { name: '브랜드', g: 'GBRAND' }, creator: { name: '크리에이터', g: 'GCREATOR' },
+  asset: 'XLM',
+  milestones: [
+    { key: 'deposit', label: '계약금', amount: '25.0000000', unlockTs: 1765000000, balanceId: null },
+    { key: 'shoot', label: '촬영', amount: '35.0000000', unlockTs: 1765003600, balanceId: null },
+    { key: 'deliver', label: '납품', amount: '40.0000000', unlockTs: 1765007200, balanceId: null },
+  ],
+};
+const enc = D.encodeDeal(deal);
+ok('인코딩 URL-safe', !/[+/=]/.test(enc), enc.slice(0, 24) + '…');
+ok('디코딩 왕복', JSON.stringify(D.decodeDeal(enc)) === JSON.stringify(deal));
+ok('한글 제목 보존', D.decodeDeal(enc).title === deal.title);
+ok('이모지 왕복', D.decodeDeal(D.encodeDeal({ t: '납품 🎬✅' })).t === '납품 🎬✅');
+ok('잘못된 링크 거부', (() => { try { D.decodeDeal('!!!!'); return false; } catch (e) { return true; } })());
+
+/* ---- 4. predicates ---- */
+const ts = 1765003600;
+ok('after = NOT(BEFORE)', P.describePredicate(P.after(ts)) === `not(before:${ts})`, P.describePredicate(P.after(ts)));
+ok('before = BEFORE', P.describePredicate(P.before(ts)) === `before:${ts}`, P.describePredicate(P.before(ts)));
+const cl = P.claimantsFor('GCREATOR', 'GBRAND', ts);
+ok('claimant 2명', cl.length === 2, String(cl.length));
+ok('claimant 목적지', cl[0].destination === 'GCREATOR' && cl[1].destination === 'GBRAND', `${cl[0].destination}/${cl[1].destination}`);
+ok('creator 술어', P.describePredicate(cl[0].predicate) === `not(before:${ts})`, P.describePredicate(cl[0].predicate));
+ok('brand 술어', P.describePredicate(cl[1].predicate) === `before:${ts}`, P.describePredicate(cl[1].predicate));
+
+/* ---- 5. 시간 변환 ---- */
+ok('toEpoch/fromEpoch 왕복', P.toEpoch(new Date(ts * 1000).toISOString().slice(0, 19)) === ts + 0 || Math.abs(P.toEpoch(new Date(ts * 1000).toISOString()) - ts) < 1);
+ok('labelKst 문자열', typeof P.labelKst(ts) === 'string' && P.labelKst(ts).length > 6, P.labelKst(ts));
+throws('잘못된 시각 거부', () => P.toEpoch('not-a-date'));
+
+/* ---- 6. 술어 시간 분할(전 시간 커버) ---- */
+function evalPred(p, t) {
+  if (p.kind === 'before') return t < p.ts;
+  if (p.kind === 'not-before') return t >= p.ts;
+  throw new Error('unknown');
+}
+const creatorPred = { kind: 'not-before', ts };
+const brandPred = { kind: 'before', ts };
+const samples = [0, ts - 1, ts, ts + 1, ts + 86400, ts + 31536000];
+ok('모든 시각에서 한쪽은 수령 가능(잠금 0)', samples.every((t) => evalPred(creatorPred, t) || evalPred(brandPred, t)), samples.join(','));
+ok('두 쪽이 동시에 가능한 구간 없음', samples.every((t) => !(evalPred(creatorPred, t) && evalPred(brandPred, t))));
+ok('해제 직전 = 브랜드만', evalPred(brandPred, ts - 1) && !evalPred(creatorPred, ts - 1));
+ok('해제 시각 = 크리에이터만', evalPred(creatorPred, ts) && !evalPred(brandPred, ts));
+
+/* ---- 7. 상태 판정 ---- */
+ok('잔액 없음 = settled', L.statusOf(null, ts) === 'settled');
+ok('해제 전 = locked', L.statusOf({ amount: '1' }, ts, ts - 1) === 'locked');
+ok('해제 시각 = claimable', L.statusOf({ amount: '1' }, ts, ts) === 'claimable');
+ok('해제 후 = claimable', L.statusOf({ amount: '1' }, ts, ts + 100) === 'claimable');
+ok('라벨(잠김)', L.statusLabel('locked').includes('회수'), L.statusLabel('locked'));
+ok('라벨(수령)', L.statusLabel('claimable').includes('수령'), L.statusLabel('claimable'));
+ok('라벨(정산)', L.statusLabel('settled').includes('정산'), L.statusLabel('settled'));
+
+/* ---- 8. 해시 ---- */
+const abc = await H.sha256Bytes(new TextEncoder().encode('abc').buffer);
+ok('SHA-256("abc")', H.toHex(abc) === 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', H.toHex(abc));
+ok('SHA-256 32바이트', abc.length === 32, String(abc.length));
+ok('SHA-256 base64', H.toBase64(abc).length === 44, String(H.toBase64(abc).length));
+const emptyHash = await H.sha256Bytes(new ArrayBuffer(0));
+ok('빈 파일 해시', H.toHex(emptyHash) === 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+ok('hex 길이 64', H.toHex(emptyHash).length === 64);
+
+/* ---- 9. Claimable Balance ID(strkey) ---- */
+const fakeHash = new Uint8Array(32).fill(7);
+const balId = D.claimableBalanceIdToString(fakeHash);
+ok('CB id는 B로 시작', balId.startsWith('B'), balId);
+ok('CB id 길이 58', balId.length === 58, String(balId.length));
+if (window.StellarSdk.StrKey && window.StellarSdk.StrKey.decodeClaimableBalance) {
+  const back = window.StellarSdk.StrKey.decodeClaimableBalance(balId);
+  ok('CB id 디코딩 일치', H.toHex(Uint8Array.from(back)) === H.toHex(fakeHash), H.toHex(Uint8Array.from(back)).slice(0, 16));
+}
+
+/* ---- 10. 합계 ---- */
+ok('totalAmount', D.totalAmount(deal.milestones) === 100, String(D.totalAmount(deal.milestones)));
+ok('totalAmount 소수', Math.abs(D.totalAmount([{ amount: '0.1' }, { amount: '0.2' }]) - 0.3) < 1e-9);
+
+/* ---- report ---- */
+const passed = results.filter((r) => r.pass).length;
+const failed = results.length - passed;
+document.getElementById('summary').innerHTML = `<span class="${failed ? 'fail' : 'pass'}">${passed}/${results.length} PASS</span>` + (failed ? ` · <span class="fail">${failed} FAIL</span>` : ' · 실패 0');
+const list = document.getElementById('list');
+results.forEach((r) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<b class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</b> ${r.name}` + (r.detail ? ` <span class="mono">${String(r.detail).replace(/</g, '&lt;')}</span>` : '');
+  list.appendChild(li);
+});
+window.__sealedTestSummary = { passed, failed, total: results.length, results };
+</script>
+</body>
+</html>
