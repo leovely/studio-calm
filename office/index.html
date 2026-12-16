@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>🌸 스파르타 스튜디오 · 1인 AI 오피스</title>
+<meta name="description" content="강신혜 대표의 1인 AI 오피스 · 피클 5형제 · 뮤즈(척척이) · 부이(Vooy)가 함께 일하는 실시간 웹 오피스">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* ============================================================
+   🌸 스파르타 스튜디오 — 실시간 웹 오피스 (단일 파일)
+   ============================================================ */
+:root{
+  --bg:#F8F6FC;
+  --ink:#302A3F;
+  --ink2:#6E6780;
+  --muted:#9C96AC;
+  --line:#EDE7F6;
+  --line2:#F3EEFA;
+  --card:#FFFFFF;
+  --violet:#8A5CD6;
+  --violet2:#A98BEA;
+  --green:#38A97A;
+  --green-soft:#E7F7EF;
+  --amber:#DE9A34;
+  --amber-soft:#FDF2DF;
+  --pink-soft:#FDEEF5;
+  --grey:#A7A1B4;
+  --radius:26px;
+  --shadow-lg:0 24px 60px -42px rgba(96,60,150,.55);
+  --shadow-md:0 14px 34px -26px rgba(96,60,150,.45);
+  --shadow-sm:0 2px 10px rgba(110,80,160,.06);
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(760px 420px at 88% -8%, #FBE6F1 0%, rgba(255,255,255,0) 62%),
+    radial-gradient(680px 420px at 6% -4%, #EDE7FB 0%, rgba(255,255,255,0) 58%),
+    linear-gradient(180deg,#FAF8FD 0%,#F8F6FC 46%,#F6F3FB 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+}
+button{font-family:inherit;font-size:inherit;color:inherit;border:none;background:none;cursor:pointer}
+input{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--violet);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:#E7DBFA}
+:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
+
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 0}
+
+/* ---------------- hero ---------------- */
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:34px;
+  padding:32px 36px 26px;
+  background:linear-gradient(122deg,#F4EDFC 0%,#FAEFF8 52%,#FDEEF3 100%);
+  border:1px solid #F2E9F9;
+  box-shadow:var(--shadow-lg);
+  margin-bottom:18px;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 200px at 82% 8%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 70%),
+             radial-gradient(360px 220px at 12% 100%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 70%);
+}
+.hero-inner{position:relative;z-index:1}
+.hero-top{display:flex;align-items:center;gap:14px}
+.logo{
+  width:52px;height:52px;border-radius:18px;flex:0 0 auto;
+  background:linear-gradient(150deg,#C6ACEF,#F0B7D4);
+  display:grid;place-items:center;font-size:25px;
+  box-shadow:0 10px 22px -14px rgba(140,90,200,.9),inset 0 1px 0 rgba(255,255,255,.7);
+}
+.eyebrow{font-size:11px;letter-spacing:3.4px;font-weight:700;color:#AC9DC7;line-height:1.2}
+.hero h1{
+  margin:2px 0 0;font-size:clamp(28px,4.6vw,40px);line-height:1.16;
+  font-weight:800;letter-spacing:-1.2px;color:#2C2639;
+}
+.hero-sub{
+  margin:16px 0 0;color:#857E97;font-size:14.5px;letter-spacing:-.1px;
+  max-width:720px;
+}
+.live-badge{
+  margin-top:18px;display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--shadow-sm);
+  border-radius:999px;padding:9px 16px;font-size:13px;color:#5D5670;
+  backdrop-filter:blur(6px);
+}
+.live-badge b{color:#40364F}
+.pulse{width:9px;height:9px;border-radius:50%;background:#3FBE83;box-shadow:0 0 0 0 rgba(63,190,131,.55);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,190,131,.5)}70%{box-shadow:0 0 0 9px rgba(63,190,131,0)}100%{box-shadow:0 0 0 0 rgba(63,190,131,0)}}
+.conn{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+  color:#8C84A0;background:#F4F1F9;border-radius:999px;padding:3px 10px;margin-left:2px;
+}
+.conn .d{width:7px;height:7px;border-radius:50%;background:var(--grey)}
+.conn.on{color:#2F8F65;background:var(--green-soft)}
+.conn.on .d{background:#3FBE83}
+.conn.off{color:#B0683A;background:var(--amber-soft)}
+.conn.off .d{background:#DE9A34}
+
+/* ---------------- panel ---------------- */
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px 20px;box-shadow:var(--shadow-md);margin-bottom:16px;
+}
+.panel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.3px;color:#3B3450}
+.panel-head h2 b{color:var(--violet)}
+.panel-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;
+  background:#F6F2FC;color:#6E5A93;border:1px solid #EFE8F9;
+  transition:.16s;
+}
+.btn:hover{background:#EFE7FB;color:#5B4488}
+.btn.accent{background:linear-gradient(135deg,#F7EAF6,#FCEEF4);color:#A76590;border-color:#F7E4EF}
+.btn.accent:hover{background:linear-gradient(135deg,#F4E2F3,#FBE4EE)}
+.btn.solid{
+  background:linear-gradient(135deg,#A98BEA,#8455CE);color:#fff;border-color:transparent;
+  box-shadow:0 10px 22px -14px rgba(120,70,190,.9);
+}
+.btn.solid:hover{filter:brightness(1.04)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{
+  background:linear-gradient(180deg,#FCFAFE 0%,#F7F3FD 100%);
+  border:1px solid #F1EBF9;border-radius:18px;
+  padding:15px 10px 13px;text-align:center;
+}
+.stat .v{font-size:23px;font-weight:800;letter-spacing:-.8px;color:#382F4C;line-height:1.2}
+.stat .v small{font-size:14px;color:#9A92AC;font-weight:700}
+.stat .k{margin-top:3px;font-size:12px;color:#928BA4;font-weight:500}
+
+/* agent chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px 6px 11px;font-size:12.5px;color:#5C5570;font-weight:600;
+  box-shadow:var(--shadow-sm);transition:.16s;
+}
+.chip:hover{border-color:#E2D6F5;background:#FDFBFF}
+.chip .d{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.chip .st{font-weight:500;color:#9C95AD;font-size:12px}
+.d.working{background:#45C08A}
+.d.done{background:#A181E4}
+.d.wait{background:#B8B2C4}
+.d.away{background:#E2A94E}
+
+/* ---------------- tabs ---------------- */
+.tabs{
+  display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:14px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;
+  color:#7E7692;background:rgba(255,255,255,.86);border:1px solid #EDE7F7;
+  transition:.18s;white-space:nowrap;
+}
+.tab:hover{color:#5F4C86;border-color:#E3D8F4}
+.tab.on{
+  color:#fff;border-color:transparent;
+  background:linear-gradient(135deg,#AC8DEE,#8352CD);
+  box-shadow:0 12px 26px -16px rgba(118,70,190,.95);
+}
+
+/* ---------------- stage / cards ---------------- */
+.stage{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-md);
+}
+.card + .card{margin-top:14px}
+.card-pad{padding:22px 24px}
+.sec-title{display:flex;align-items:center;gap:9px;margin:0 0 4px;font-size:15.5px;font-weight:750;letter-spacing:-.3px;color:#3A3350}
+.sec-title .ico{font-size:16px}
+.sec-sub{margin:0 0 16px;color:#9891A9;font-size:12.5px}
+.sec-sub b{color:#7A5FA8}
+
+/* ---------------- chat ---------------- */
+.chat{display:flex;flex-direction:column;overflow:hidden}
+.chat-head{display:flex;gap:13px;align-items:center;padding:20px 24px 16px;border-bottom:1px solid var(--line2)}
+.hash{
+  width:40px;height:40px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
+  font-size:19px;font-weight:800;color:#fff;
+  background:linear-gradient(140deg,#B79BEC,#8E62D4);
+  box-shadow:0 10px 20px -14px rgba(120,70,190,.9);
+}
+.chat-head h3{margin:0;font-size:15.5px;font-weight:750;letter-spacing:-.3px}
+.chat-head p{margin:1px 0 0;font-size:12.5px;color:#9B94AC}
+.chat-head .live{margin-left:auto;font-size:11.5px;color:#8F87A2;display:flex;align-items:center;gap:6px}
+
+.daysep{display:flex;align-items:center;gap:12px;padding:16px 24px 6px;color:#B1AABF;font-size:11.5px;font-weight:600}
+.daysep::before,.daysep::after{content:"";height:1px;flex:1;background:repeating-linear-gradient(90deg,#EDE7F6 0 6px,transparent 6px 11px)}
+
+.msgs{padding:8px 24px 6px;display:flex;flex-direction:column;gap:14px;max-height:min(58vh,620px);overflow-y:auto}
+.msgs::-webkit-scrollbar{width:7px}
+.msgs::-webkit-scrollbar-thumb{background:#E6DEF4;border-radius:99px}
+.msg{display:flex;gap:11px;animation:fade .2s ease}
+.msg .av{
+  width:34px;height:34px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+  font-size:14px;font-weight:800;color:#fff;
+  background:linear-gradient(140deg,#C4ADEF,#9A79DE);
+  box-shadow:0 8px 18px -14px rgba(120,70,190,.9);
+}
+.msg.mine .av{background:linear-gradient(140deg,#E9A7C6,#CE85AA)}
+.msg .body{min-width:0;flex:1}
+.msg .who{font-size:12px;font-weight:700;color:#7B5FA8;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.msg.mine .who{color:#B2678E}
+.msg .who .tag{font-size:10.5px;font-weight:600;color:#A69FB5;background:#F5F2FA;border-radius:6px;padding:1px 6px}
+.msg .bub{
+  background:linear-gradient(180deg,#FCFAFE,#F8F4FD);
+  border:1px solid #F0EAF9;border-radius:4px 14px 14px 14px;
+  padding:11px 15px;font-size:13.5px;line-height:1.62;color:#413A54;
+  white-space:pre-wrap;word-break:break-word;
+}
+.msg.mine .bub{background:linear-gradient(180deg,#FDF7FA,#FAEFF6);border-color:#F7E8F0}
+.msg .bub a{font-weight:600}
+.msg .t{margin-top:5px;font-size:10.5px;color:#AEA7BC;font-weight:500}
+
+.composer{border-top:1px solid var(--line2);padding:15px 22px 18px;background:linear-gradient(180deg,#FDFBFF,#FAF7FE)}
+.sender-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
+.sender-chips::-webkit-scrollbar{display:none}
+.pick{
+  flex:0 0 auto;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;
+  background:#fff;border:1px solid #EDE6F8;color:#7C7390;transition:.15s;
+}
+.pick:hover{border-color:#E0D4F5;color:#5F4C86}
+.pick.on{
+  background:linear-gradient(135deg,#9E7BE4,#7A4ECB);color:#fff;border-color:transparent;
+  box-shadow:0 8px 18px -12px rgba(118,70,190,.95);
+}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.qbtn{
+  border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;
+  background:#fff;border:1px solid #EFE8F9;color:#8B7CA9;
+}
+.qbtn:hover{background:#F7F1FE;border-color:#E5D8F6;color:#654B90}
+.inputrow{display:flex;gap:9px;align-items:center}
+.inputrow input{
+  flex:1;min-width:0;border:1px solid #E9E2F6;background:#fff;border-radius:999px;
+  padding:12px 18px;font-size:13.5px;outline:none;color:#3B3450;
+  box-shadow:var(--shadow-sm);
+}
+.inputrow input::placeholder{color:#B3ACC1}
+.inputrow input:focus{border-color:#CDB8EE;box-shadow:0 0 0 4px #F1E9FD}
+.send{
+  flex:0 0 auto;border-radius:999px;padding:12px 22px;font-size:13.5px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#A98BEA,#8151CC);
+  box-shadow:0 12px 24px -14px rgba(118,70,190,.95);transition:.15s;
+}
+.send:hover{filter:brightness(1.05)}
+.send:disabled{opacity:.55;cursor:default}
+
+/* ---------------- floor ---------------- */
+.floor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:20px 24px 0}
+.floor-head h3{margin:0;font-size:15.5px;font-weight:750;letter-spacing:-.3px}
+.floor-head .hint{margin-left:auto;font-size:11.5px;color:#A29BB2}
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px;padding:16px 22px 22px}
+.desk{
+  background:linear-gradient(180deg,#FDFBFF,#F9F6FE);
+  border:1px solid #F0EAF8;border-radius:20px;padding:15px 16px 14px;
+  transition:.16s;
+}
+.desk:hover{border-color:#E6DAF6;box-shadow:var(--shadow-sm)}
+.desk-top{display:flex;align-items:center;gap:11px}
+.desk .av{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(150deg,#F3EBFD,#EDE3FB);border:1px solid #EFE6FA;
+}
+.desk .nm{font-size:13.5px;font-weight:750;color:#3A3350;letter-spacing:-.2px}
+.desk .rl{font-size:11.5px;color:#9E97AF}
+.stbtn{
+  margin-left:auto;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;
+  border:1px solid transparent;white-space:nowrap;
+}
+.stbtn.working{background:var(--green-soft);color:#2E8A61;border-color:#CFEEDF}
+.stbtn.done{background:#F1EAFC;color:#6F4BB5;border-color:#E4D8F8}
+.stbtn.wait{background:#F4F2F8;color:#8C8699;border-color:#EAE6F1}
+.stbtn.away{background:var(--amber-soft);color:#A9741F;border-color:#F6E4C6}
+.desk .bub{
+  margin-top:11px;background:#fff;border:1px solid #F1EBF8;border-radius:4px 13px 13px 13px;
+  padding:10px 13px;font-size:12.5px;line-height:1.58;color:#514A64;min-height:44px;
+}
+.desk .meta{margin-top:9px;font-size:10.5px;color:#B0A9BE;display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------------- lists (teams / tasks) ---------------- */
+.row{
+  display:flex;gap:13px;align-items:flex-start;
+  padding:13px 0;border-top:1px solid var(--line2);
+}
+.row:first-of-type{border-top:none;padding-top:4px}
+.row .dot{width:7px;height:7px;border-radius:50%;background:#C9BFE4;margin-top:8px;flex:0 0 auto}
+.row .main{flex:1;min-width:0}
+.row .ttl{font-size:13.5px;font-weight:650;color:#3D3552;letter-spacing:-.2px}
+.row .sub{margin-top:2px;font-size:12px;color:#9891A9;line-height:1.55}
+.row .sub a{font-weight:600}
+.row .tail{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#8E7BB4;background:#F7F2FE;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.row .tail.ok{color:#2F8F65;background:var(--green-soft)}
+.row .tail.wait{color:#A9741F;background:var(--amber-soft)}
+.row .tail.pink{color:#B4638C;background:var(--pink-soft)}
+
+.bar{height:9px;border-radius:99px;background:#F0EBF8;overflow:hidden;margin-top:9px}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B79BEC,#8455CE)}
+.kv{display:flex;justify-content:space-between;font-size:12px;color:#8E87A0;margin-top:7px}
+.kv b{color:#4A4160}
+
+.task{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 15px;border-radius:16px;
+  background:linear-gradient(180deg,#FDFBFF,#F9F6FE);border:1px solid #F1EBF9;margin-bottom:10px;
+  transition:.16s;cursor:pointer;
+}
+.task:hover{border-color:#E6DAF6}
+.task .box{
+  width:21px;height:21px;border-radius:7px;border:1.8px solid #D6C8EF;background:#fff;
+  flex:0 0 auto;margin-top:1px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;
+  transition:.15s;
+}
+.task.done .box{background:linear-gradient(135deg,#A98BEA,#8151CC);border-color:transparent}
+.task.done .ttl{text-decoration:line-through;color:#A8A1B6}
+.task .ttl{font-size:13.5px;font-weight:650;color:#3B3450;letter-spacing:-.2px}
+.task .note{margin-top:3px;font-size:12px;color:#9790A8;line-height:1.55}
+.task .owner{margin-top:6px;display:inline-block;font-size:10.5px;font-weight:700;color:#8B7CB0;background:#F5F0FD;border-radius:999px;padding:2px 9px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini{background:linear-gradient(180deg,#FDFBFF,#F9F6FE);border:1px solid #F1EBF9;border-radius:18px;padding:15px 17px}
+.mini .lbl{font-size:11.5px;font-weight:700;color:#9C95AE;letter-spacing:.2px}
+.mini .num{margin-top:3px;font-size:21px;font-weight:800;color:#382F4C;letter-spacing:-.6px}
+.mini .num small{font-size:12px;color:#9C95AE;font-weight:700}
+.mini .foot{margin-top:4px;font-size:11.5px;color:#9C95AE}
+
+/* ---------------- modal ---------------- */
+.scrim{
+  position:fixed;inset:0;background:rgba(48,32,70,.42);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:50;
+}
+.scrim.on{display:flex}
+.sheet{
+  background:#fff;border-radius:26px;width:min(660px,100%);max-height:88vh;overflow:auto;
+  box-shadow:0 40px 90px -40px rgba(50,25,90,.6);border:1px solid #F0EAF8;
+}
+.sheet-head{
+  display:flex;align-items:center;gap:11px;padding:22px 24px 16px;position:sticky;top:0;
+  background:linear-gradient(180deg,#FBF7FF,#fff);border-bottom:1px solid var(--line2);z-index:1;
+}
+.sheet-head h3{margin:0;font-size:16px;font-weight:750;letter-spacing:-.3px}
+.sheet-head p{margin:2px 0 0;font-size:12px;color:#9A93AB}
+.x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#F6F2FC;color:#8B82A0;display:grid;place-items:center;font-size:16px}
+.x:hover{background:#EFE7FB}
+.sheet-body{padding:18px 24px 24px}
+.code{
+  position:relative;background:#FBF8FF;border:1px solid #EFE8F9;border-radius:14px;
+  padding:13px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.7px;
+  line-height:1.65;color:#4A3D6B;white-space:pre-wrap;word-break:break-all;
+}
+.copy{
+  position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;color:#7B5FA8;
+  background:#fff;border:1px solid #EBE2F7;border-radius:8px;padding:3px 9px;
+}
+.copy:hover{background:#F5EEFD}
+.lbl-sm{font-size:11.5px;font-weight:750;color:#8D85A2;letter-spacing:.3px;margin:16px 0 7px}
+.note{
+  margin-top:14px;background:#FFF9F0;border:1px solid #F7E9CF;border-radius:14px;
+  padding:12px 14px;font-size:12px;color:#8A6A34;line-height:1.6;
+}
+.note.blue{background:#F7F5FE;border-color:#EAE3F9;color:#6A5E8C}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+.field label{font-size:12px;font-weight:700;color:#8D85A2}
+.field input{border:1px solid #E9E2F6;border-radius:12px;padding:10px 14px;font-size:13.5px;outline:none}
+.field input:focus{border-color:#CDB8EE;box-shadow:0 0 0 4px #F1E9FD}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+  background:#3A2E52;color:#fff;font-size:13px;font-weight:600;
+  padding:11px 20px;border-radius:999px;box-shadow:0 18px 40px -18px rgba(40,20,70,.8);
+  opacity:0;pointer-events:none;transition:.24s;z-index:80;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* footer */
+.foot{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;
+  max-width:1080px;margin:20px auto 0;padding:0 20px;font-size:11.5px;color:#ABA4B9;
+}
+.foot a{color:#9A8CB8;font-weight:600}
+
+@media (max-width:720px){
+  .page{padding:14px 12px 0}
+  .hero{border-radius:26px;padding:24px 20px 20px}
+  .hero-sub{font-size:13.5px}
+  .panel{padding:18px 16px 16px;border-radius:22px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat .v{font-size:21px}
+  .card-pad{padding:18px 16px}
+  .chat-head{padding:16px 16px 13px}
+  .msgs{padding:6px 14px;max-height:none;gap:12px}
+  .composer{padding:13px 14px 16px}
+  .floor{padding:14px 14px 18px;grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .tab{padding:8px 14px;font-size:12.8px}
+  .panel-actions{width:100%;margin-left:0}
+  .btn{flex:1;justify-content:center}
+  .send{padding:12px 18px}
+  .sheet{border-radius:22px}
+  .sheet-body{padding:16px 16px 20px}
+  .sheet-head{padding:18px 16px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── hero ── -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="logo">🌸</div>
+        <div>
+          <div class="eyebrow">SPARTA STUDIO</div>
+          <h1>스파르타 스튜디오</h1>
+        </div>
+      </div>
+      <p class="hero-sub">강신혜 대표의 1인 AI 오피스 · 피클 5형제 · 뮤즈(척척이) · 부이(Vooy)가 함께 일하고 있어요</p>
+      <div class="live-badge">
+        <span class="pulse"></span>
+        근무 중 <b id="liveCount">—</b>명 · 대표님 + 피클 5형제 · 뮤즈 2
+        <span class="conn" id="conn"><span class="d"></span><span id="connTxt">연결 중</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── summary panel ── -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>AI 동료 <b id="agentTotal">7</b>명이 사무실에 있어요</h2>
+      <div class="panel-actions">
+        <button class="btn" id="btnConnect">🔗 AI 연동</button>
+        <button class="btn accent" id="btnInvite">+ 새 AI 초대</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <!-- ── tabs ── -->
+  <nav class="tabs" id="tabs"></nav>
+
+  <!-- ── stage ── -->
+  <main class="stage" id="stage"></main>
+</div>
+
+<footer class="foot">
+  <span>🌸 스파르타 스튜디오 · <span id="footWhen">2026-12-16</span> 기준 · 실시간 동기화</span>
+  <span><a href="./ai-connect.html">AI 연동 안내</a> · 닉네임·작업 상태만 저장합니다 (개인정보 없음)</span>
+</footer>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   설정 — 실시간 백엔드 (ntfy 공개 토픽)
+   ※ 이 주소 하나로 브라우저 실시간 수신(SSE)과 AI들의 curl 쓰기가 모두 됩니다.
+   ============================================================ */
+const CFG = {
+  base: 'https://ntfy.sh',
+  topic: 'sparta-studio-7befed7c189126e3',
+  seed: './seed.json'
+};
+
+const STATUS = {
+  working: { label: '일하는 중', cls: 'working' },
+  done:    { label: '완료',      cls: 'done' },
+  wait:    { label: '대기',      cls: 'wait' },
+  away:    { label: '잠깐 쉼',   cls: 'away' }
+};
+const STATUS_ORDER = ['working','done','wait','away'];
+const ME = 'kang';
+
+const state = {
+  agents: [], messages: [], tasks: [], teams: {}, meta: {},
+  sender: ME, tab: 'chat', seen: new Set(), draft: ''
+};
+
+/* ---------- utils ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl2br = s => esc(s).replace(/\n/g,'<br>');
+const linkify = s => nl2br(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const hhmm = t => new Date(t||Date.now()).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+const num = n => (n==null? '—' : Number(n).toLocaleString('ko-KR'));
+
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('on'), 2200);
+}
+function agentById(id){ return state.agents.find(a=>a.id===id); }
+
+/* ============================================================
+   상태 적용
+   ============================================================ */
+function applySeed(seed){
+  if(!seed) return;
+  state.agents = (seed.agents||[]).map(a=>({...a}));
+  state.messages = (seed.messages||[]).map(m=>({...m}));
+  state.tasks = (seed.tasks||[]).map(t=>({...t}));
+  state.teams = seed.teams||{};
+  state.meta = seed.meta||{};
+}
+
+/* ntfy 메시지 1건 → 상태 반영 */
+function applyEvent(ev){
+  if(!ev || ev.event === 'keepalive' || ev.event === 'open') return false;
+  if(ev.id && state.seen.has(ev.id)) return false;
+
+  let p = null;
+  try { p = typeof ev.message === 'string' ? JSON.parse(ev.message) : ev; } catch(e){ p = null; }
+  if(!p || !p.t) return false;
+
+  const at = (ev.time ? ev.time*1000 : Date.now());
+  let changed = false;
+
+  if (p.t === 'msg'){
+    if(!p.text) return false;
+    state.messages.push({ id: ev.id || ('m'+at), from: p.from || 'tori', text: String(p.text).slice(0,2000), at });
+    changed = true;
+  }
+  else if (p.t === 'status'){
+    const a = agentById(p.id);
+    if(a){
+      if(p.status && STATUS[p.status]) a.status = p.status;
+      if(typeof p.task === 'string') a.task = p.task.slice(0,300);
+      a.updatedAt = at; changed = true;
+    }
+  }
+  else if (p.t === 'task'){
+    const t = state.tasks.find(x=>x.id===p.id);
+    if(t){ t.done = !!p.done; changed = true; }
+  }
+  else if (p.t === 'add-agent'){
+    if(p.id && !agentById(p.id)){
+      state.agents.push({
+        id:p.id, name:p.name||p.id, role:p.role||'새 동료', emoji:p.emoji||'✨',
+        status: STATUS[p.status]? p.status : 'working',
+        task: p.task||'첫 업무를 기다리는 중', place:'새 책상', updatedAt: at
+      });
+      changed = true;
+    }
+  }
+  else if (p.t === 'snapshot'){
+    (p.agents||[]).forEach(x=>{
+      const a = agentById(x.id);
+      if(a) Object.assign(a, x, {updatedAt: x.updatedAt || at});
+      else state.agents.push({...x, updatedAt:x.updatedAt||at});
+    });
+    (p.tasks||[]).forEach(x=>{
+      const t = state.tasks.find(t=>t.id===x.id);
+      if(t) t.done = !!x.done;
+    });
+    changed = true;
+  }
+
+  if(ev.id) state.seen.add(ev.id);
+  return changed;
+}
+
+/* ============================================================
+   백엔드 연결
+   ============================================================ */
+async function pullEvents(){
+  try{
+    const r = await fetch(`${CFG.base}/${CFG.topic}/json?poll=1&since=all`, {cache:'no-store'});
+    if(!r.ok) throw new Error('poll '+r.status);
+    const text = await r.text();
+    let any = false;
+    text.split('\n').filter(Boolean).forEach(line=>{
+      try{ if(applyEvent(JSON.parse(line))) any = true; }catch(e){}
+    });
+    return any;
+  }catch(e){ return false; }
+}
+
+let es = null;
+function connect(){
+  if(es) try{ es.close(); }catch(e){}
+  es = new EventSource(`${CFG.base}/${CFG.topic}/sse`);
+  setConn('connecting');
+  es.onopen = ()=> setConn('on');
+  es.onerror = ()=>{
+    setConn('off');
+    setTimeout(()=>{ if(es) try{es.close();}catch(e){} connect(); }, 6000);
+  };
+  es.onmessage = (e)=>{
+    let ev; try{ ev = JSON.parse(e.data); }catch(err){ return; }
+    if(ev.event === 'open'){ setConn('on'); return; }
+    if(applyEvent(ev)) renderAll();
+  };
+}
+function setConn(kind){
+  const el = $('#conn'); if(!el) return;
+  el.classList.remove('on','off');
+  if(kind==='on'){ el.classList.add('on'); $('#connTxt').textContent='실시간 연결'; }
+  else if(kind==='off'){ el.classList.add('off'); $('#connTxt').textContent='재연결 중'; }
+  else { $('#connTxt').textContent='연결 중'; }
+}
+
+async function publish(payload){
+  const r = await fetch(`${CFG.base}/${CFG.topic}`, {
+    method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(payload)
+  });
+  if(!r.ok) throw new Error('publish '+r.status);
+  return r.json().catch(()=>null);
+}
+
+/* ============================================================
+   렌더
+   ============================================================ */
+function workingCount(){ return state.agents.filter(a=>a.status==='working').length; }
+
+function renderStats(){
+  const open = state.tasks.filter(t=>!t.done).length;
+  const c = state.teams?.consignment;
+  const todayAssigned = (c && c.total!=null) ? num(c.total) : num(state.meta.todayAssigned);
+  const cards = [
+    { v:`${workingCount()}<small>/${state.agents.length}</small>`, k:'일하는 중' },
+    { v: todayAssigned, k:'오늘 맡긴 일' },
+    { v: String(open), k:'내 차례' },
+    { v: String(state.messages.length), k:'협업 메모' }
+  ];
+  $('#stats').innerHTML = cards.map(x=>`<div class="stat"><div class="v">${x.v}</div><div class="k">${x.k}</div></div>`).join('');
+  $('#liveCount').textContent = workingCount();
+  $('#agentTotal').textContent = state.agents.length;
+}
+
+function renderChips(){
+  $('#chips').innerHTML = state.agents.map(a=>{
+    const s = STATUS[a.status] || STATUS.wait;
+    return `<button class="chip" data-agent="${esc(a.id)}" title="${esc(a.task||'')}">
+      <span class="d ${s.cls}"></span>${esc(a.name)}<span class="st">· ${s.label}</span></button>`;
+  }).join('');
+  $('#chips').querySelectorAll('.chip').forEach(el=>{
+    el.onclick = ()=>{ state.tab='floor'; renderTabs(); renderStage(); };
+  });
+}
+
+const TABS = [
+  { id:'chat',    label:'사내 채팅방' },
+  { id:'floor',   label:'전체 평면도' },
+  { id:'ceo',     label:'대표실' },
+  { id:'consign', label:'위탁·무인수익팀' },
+  { id:'contest', label:'공모전·이벤트팀' },
+  { id:'content', label:'클립·콘텐츠팀' }
+];
+function renderTabs(){
+  $('#tabs').innerHTML = TABS.map(t=>`<button class="tab ${state.tab===t.id?'on':''}" data-tab="${t.id}">${t.label}</button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(el=>{
+    el.onclick = ()=>{ state.tab = el.dataset.tab; renderTabs(); renderStage(); };
+  });
+}
+
+function avatarOf(id){
+  if(id===ME) return '나';
+  const a = agentById(id);
+  return a ? (a.emoji || a.name.slice(0,1)) : '·';
+}
+function labelOf(id){
+  if(id===ME) return '대표(나)';
+  const a = agentById(id);
+  return a ? a.name : id;
+}
+
+function renderStage(){
+  const s = $('#stage');
+  if(state.tab==='chat') s.innerHTML = viewChat();
+  else if(state.tab==='floor') s.innerHTML = viewFloor();
+  else if(state.tab==='ceo') s.innerHTML = viewCeo();
+  else s.innerHTML = viewTeam(state.tab);
+  bindStage();
+}
+
+/* ---------- 사내 채팅방 ---------- */
+function viewChat(){
+  const senders = [{id:ME,name:'대표(나)'}].concat(state.agents.map(a=>({id:a.id,name:a.name})));
+  return `
+  <section class="card chat">
+    <div class="chat-head">
+      <div class="hash">#</div>
+      <div>
+        <h3>스파르타 스튜디오</h3>
+        <p>구로 스튜디오 · 대표 강신혜 · 매니저 또리</p>
+      </div>
+      <div class="live"><span style="width:8px;height:8px;border-radius:50%;background:#45C08A;display:inline-block"></span>실시간</div>
+    </div>
+    <div class="daysep"><span>오늘 · ${todayLabel()}</span></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <div class="sender-chips" id="senders">
+        ${senders.map(p=>`<button class="pick ${state.sender===p.id?'on':''}" data-pick="${esc(p.id)}">${esc(p.name)}</button>`).join('')}
+      </div>
+      <div class="quick">
+        <button class="qbtn" data-quick="오늘 한 일 완료!">오늘 한 일 완료!</button>
+        <button class="qbtn" data-quick="인수인계 확인했어요">인수인계 확인</button>
+        <button class="qbtn" data-quick="수고했어요 🌸">수고했어요 🌸</button>
+      </div>
+      <div class="inputrow">
+        <input id="msgInput" placeholder="선택된 직원/대표님 이름으로 협업 메모를 남기세요" autocomplete="off" value="${esc(state.draft)}">
+        <button class="send" id="sendBtn">올리기</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function todayLabel(){
+  const d = new Date();
+  return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
+}
+
+function bubbleHtml(m){
+  const mine = m.from === ME;
+  return `<div class="msg ${mine?'mine':''}" data-mid="${esc(m.id)}">
+    <div class="av">${esc(avatarOf(m.from))}</div>
+    <div class="body">
+      <div class="who">${esc(labelOf(m.from))}${mine?'<span class="tag">대표</span>':''}</div>
+      <div class="bub">${linkify(m.text)}</div>
+      <div class="t">${hhmm(m.at)}</div>
+    </div>
+  </div>`;
+}
+
+function renderMessages(scroll=false){
+  const box = $('#msgs'); if(!box) return;
+  const list = state.messages.slice().sort((a,b)=> new Date(a.at) - new Date(b.at));
+  box.innerHTML = list.map(bubbleHtml).join('') || `<p class="sec-sub" style="padding:20px 0">아직 메모가 없어요. 첫 협업 메모를 남겨보세요 🌸</p>`;
+  if(scroll) box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- 전체 평면도 ---------- */
+function viewFloor(){
+  const desks = state.agents.map(a=>{
+    const s = STATUS[a.status] || STATUS.wait;
+    const upd = a.updatedAt ? hhmm(a.updatedAt) : '—';
+    return `<article class="desk">
+      <div class="desk-top">
+        <div class="av">${esc(a.emoji||'✨')}</div>
+        <div>
+          <div class="nm">${esc(a.name)}</div>
+          <div class="rl">${esc(a.role||'')}</div>
+        </div>
+        <button class="stbtn ${s.cls}" data-st="${esc(a.id)}" title="눌러서 상태 바꾸기">${s.label}</button>
+      </div>
+      <div class="bub">${esc(a.task || '다음 업무를 기다리는 중')}</div>
+      <div class="meta"><span>${esc(a.place||'')}</span><span>${upd} 업데이트</span></div>
+    </article>`;
+  }).join('');
+  return `<section class="card">
+    <div class="floor-head">
+      <h3>🏢 스파르타 스튜디오 · 실시간 평면도</h3>
+      <span class="hint">상태 배지를 누르면 바로 바뀌어요 (실시간 공유)</span>
+    </div>
+    <div class="floor">${desks}</div>
+  </section>`;
+}
+
+/* ---------- 대표실 ---------- */
+function viewCeo(){
+  const open = state.tasks.filter(t=>!t.done).length;
+  const rows = state.tasks.map(t=>`
+    <div class="task ${t.done?'done':''}" data-task="${esc(t.id)}">
+      <div class="box">✓</div>
+      <div>
+        <div class="ttl">${esc(t.title)}</div>
+        ${t.note?`<div class="note">${linkify(t.note)}${t.link?` · <a href="${esc(t.link)}" target="_blank" rel="noopener">바로 열기</a>`:''}</div>`:(t.link?`<div class="note"><a href="${esc(t.link)}" target="_blank" rel="noopener">바로 열기</a></div>`:'')}
+        ${t.owner?`<span class="owner">${esc(t.owner)}</span>`:''}
+      </div>
+    </div>`).join('');
+
+  const decisions = (state.teams?.ceo?.notes||[]).map(n=>`
+    <div class="row"><span class="dot"></span><div class="main">
+      <div class="ttl">${esc(n.title)}</div><div class="sub">${linkify(n.sub||'')}</div>
+    </div>${n.tail?`<span class="tail ${esc(n.tailKind||'')}">${esc(n.tail)}</span>`:''}</div>`).join('');
+
+  return `<section class="card card-pad">
+      <h2 class="sec-title"><span class="ico">🗝️</span>대표실 · 오늘 대장님이 확인·결정할 것</h2>
+      <p class="sec-sub">체크하면 오피스 전체에 실시간으로 공유돼요 · 남은 <b>${open}건</b></p>
+      ${rows || '<p class="sec-sub">오늘 남은 결정은 없어요 🌸</p>'}
+    </section>
+    <section class="card card-pad">
+      <h2 class="sec-title"><span class="ico">📌</span>결정만 하면 바로 굴러가는 것들</h2>
+      <p class="sec-sub">대장님 판단 한 줄이면 부대가 바로 착수합니다</p>
+      ${decisions || '<p class="sec-sub">없음</p>'}
+    </section>`;
+}
+
+/* ---------- 팀 탭 ---------- */
+function teamBlocks(id){
+  const t = state.teams?.[id] || {};
+  return (t.blocks||[]).map(b=>{
+    if(b.type==='progress'){
+      const pct = Math.round(b.done / b.goal * 100);
+      const malls = (b.malls||[]).map(m=>{
+        const p2 = Math.round(m.done/m.goal*100);
+        return `<div class="row"><span class="dot"></span><div class="main">
+          <div class="ttl">${esc(m.name)}</div>
+          <div class="bar"><i style="width:${p2}%"></i></div>
+          <div class="kv"><span>${p2}%</span><span><b>${num(m.done)}</b> / ${num(m.goal)}</span></div>
+        </div></div>`;
+      }).join('');
+      return `<section class="card card-pad">
+        <h2 class="sec-title"><span class="ico">${b.ico||'📦'}</span>${esc(b.title)}</h2>
+        <p class="sec-sub">${esc(b.sub||'')}</p>
+        <div class="grid2" style="margin-bottom:6px">
+          <div class="mini"><div class="lbl">오늘 순환</div><div class="num">${num(b.done)}<small> / ${num(b.goal)}건</small></div><div class="foot">달성 ${pct}%</div></div>
+          <div class="mini"><div class="lbl">남은 병목</div><div class="num" style="font-size:14px;line-height:1.5">${esc(b.bottleneck||'—')}</div></div>
+        </div>
+        ${malls}
+      </section>`;
+    }
+    if(b.type==='rows'){
+      const rows = (b.rows||[]).map(r=>`
+        <div class="row"><span class="dot"></span><div class="main">
+          <div class="ttl">${r.link?`<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</div>
+          <div class="sub">${linkify(r.sub||'')}</div>
+        </div>${r.tail?`<span class="tail ${esc(r.tailKind||'')}">${esc(r.tail)}</span>`:''}</div>`).join('');
+      return `<section class="card card-pad">
+        <h2 class="sec-title"><span class="ico">${b.ico||'📋'}</span>${esc(b.title)}</h2>
+        ${b.sub?`<p class="sec-sub">${esc(b.sub)}</p>`:''}
+        ${rows}
+      </section>`;
+    }
+    if(b.type==='cards'){
+      const cs = (b.cards||[]).map(c=>`
+        <div class="mini"><div class="lbl">${esc(c.k)}</div>
+        <div class="num">${c.link?`<a href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.v)}</a>`:esc(c.v)}</div>
+        <div class="foot">${esc(c.foot||'')}</div></div>`).join('');
+      return `<section class="card card-pad">
+        <h2 class="sec-title"><span class="ico">${b.ico||'✨'}</span>${esc(b.title)}</h2>
+        ${b.sub?`<p class="sec-sub">${esc(b.sub)}</p>`:''}
+        <div class="grid2">${cs}</div>
+      </section>`;
+    }
+    return '';
+  }).join('');
+}
+function viewTeam(id){
+  const t = state.teams?.[id];
+  if(!t) return '<section class="card card-pad"><p class="sec-sub">준비 중이에요</p></section>';
+  return `<section class="card card-pad" style="padding-bottom:8px;margin-bottom:0">
+    <h2 class="sec-title"><span class="ico">${t.ico||'🗂️'}</span>${esc(t.title)}</h2>
+    <p class="sec-sub" style="margin-bottom:0">${esc(t.sub||'')}</p>
+  </section>` + teamBlocks(id);
+}
+
+/* ---------- 이벤트 바인딩 ---------- */
+function bindStage(){
+  if(state.tab==='chat'){
+    const input = $('#msgInput');
+    if(input){
+      input.addEventListener('input', e=>{ state.draft = e.target.value; });
+      input.addEventListener('keydown', e=>{
+        if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendMessage(); }
+      });
+    }
+    const send = $('#sendBtn');
+    if(send) send.onclick = sendMessage;
+    $('#stage').querySelectorAll('[data-pick]').forEach(el=>{
+      el.onclick = ()=>{
+        state.sender = el.dataset.pick;
+        $('#senders').querySelectorAll('.pick').forEach(p=>p.classList.toggle('on', p.dataset.pick===state.sender));
+      };
+    });
+    $('#stage').querySelectorAll('[data-quick]').forEach(el=>{
+      el.onclick = ()=>{
+        const i = $('#msgInput'); if(!i) return;
+        i.value = el.dataset.quick; state.draft = el.dataset.quick; i.focus();
+      };
+    });
+    renderMessages(true);
+  }
+
+  if(state.tab==='floor'){
+    $('#stage').querySelectorAll('[data-st]').forEach(el=>{
+      el.onclick = async ()=>{
+        const a = agentById(el.dataset.st); if(!a) return;
+        const i = STATUS_ORDER.indexOf(a.status);
+        const next = STATUS_ORDER[(i+1) % STATUS_ORDER.length];
+        a.status = next; a.updatedAt = Date.now();
+        renderStats(); renderChips(); renderStage();
+        try{ await publish({t:'status', id:a.id, status:next, task:a.task}); toast(`${a.name} · ${STATUS[next].label}`); }
+        catch(e){ toast('연결 실패 — 잠시 뒤 다시 시도해 주세요'); }
+      };
+    });
+  }
+
+  if(state.tab==='ceo'){
+    $('#stage').querySelectorAll('[data-task]').forEach(el=>{
+      el.onclick = async ()=>{
+        const t = state.tasks.find(x=>x.id===el.dataset.task); if(!t) return;
+        t.done = !t.done;
+        renderStats(); renderStage();
+        try{ await publish({t:'task', id:t.id, done:t.done}); }
+        catch(e){ toast('연결 실패 — 잠시 뒤 다시 시도해 주세요'); }
+      };
+    });
+  }
+}
+
+async function sendMessage(){
+  const input = $('#msgInput');
+  const text = (input?.value || '').trim();
+  if(!text){ input?.focus(); return; }
+  const from = state.sender;
+  const btn = $('#sendBtn'); if(btn) btn.disabled = true;
+
+  const tmp = { id:'local-'+Date.now(), from, text, at:Date.now() };
+  state.messages.push(tmp);
+  if(input) input.value='';
+  state.draft = '';
+  renderMessages(true); renderStats();
+
+  try{
+    const res = await publish({t:'msg', from, text});
+    if(res && res.id){
+      const m = state.messages.find(x=>x.id===tmp.id);
+      if(m) m.id = res.id;
+      state.seen.add(res.id);
+    }
+    toast('올렸어요 🌸');
+  }catch(e){
+    toast('전송 실패 — 연결을 확인해 주세요');
+  }finally{
+    if(btn) btn.disabled = false;
+    if(input) input.focus();
+  }
+}
+
+/* ============================================================
+   모달 — AI 연동 / 새 AI 초대
+   ============================================================ */
+function openSheet(html){
+  $('#sheet').innerHTML = html;
+  $('#scrim').classList.add('on');
+  $('#sheet').querySelectorAll('.x').forEach(b=> b.onclick = closeSheet);
+  $('#sheet').querySelectorAll('[data-copy]').forEach(b=>{
+    b.onclick = async ()=>{
+      try{ await navigator.clipboard.writeText(b.dataset.copy); toast('복사했어요'); }
+      catch(e){ toast('길게 눌러 복사해 주세요'); }
+    };
+  });
+}
+function closeSheet(){ $('#scrim').classList.remove('on'); }
+
+function connectSheet(){
+  const url = `${CFG.base}/${CFG.topic}`;
+  const s1 = `curl -d '{"t":"msg","from":"chuck","text":"YBM 부스터 22초 수정본 올렸어요"}' ${url}`;
+  const s2 = `curl -d '{"t":"status","id":"chuck","status":"working","task":"YBM 22초 자막 교체 중"}' ${url}`;
+  const s3 = `curl -d '{"t":"msg","from":"vooy","text":"오늘 09:30 꽁돈·만족도 조사 4건 찾았어요"}' ${url}`;
+  const s4 = `curl -d '{"t":"task","id":"t2","done":true}' ${url}`;
+  openSheet(`
+    <div class="sheet-head">
+      <div class="hash" style="width:36px;height:36px;font-size:15px">🔗</div>
+      <div><h3>AI 연동 — 척척이·부이에게 그대로 붙여넣기</h3><p>노션 의논방에 아래 줄만 복사해 주세요</p></div>
+      <button class="x">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="lbl-sm">오피스 주소 (실시간 수신 · 쓰기 공용)</div>
+      <div class="code">${esc(url)}<button class="copy" data-copy="${esc(url)}">복사</button></div>
+
+      <div class="lbl-sm">① 척척이 — 채팅 올리기</div>
+      <div class="code">${esc(s1)}<button class="copy" data-copy="${esc(s1)}">복사</button></div>
+
+      <div class="lbl-sm">② 척척이 — 내 상태 바꾸기 (평면도·배지에 바로 반영)</div>
+      <div class="code">${esc(s2)}<button class="copy" data-copy="${esc(s2)}">복사</button></div>
+
+      <div class="lbl-sm">③ 부이 — 채팅 올리기</div>
+      <div class="code">${esc(s3)}<button class="copy" data-copy="${esc(s3)}">복사</button></div>
+
+      <div class="lbl-sm">④ 대표실 할 일 체크 (t1~t4)</div>
+      <div class="code">${esc(s4)}<button class="copy" data-copy="${esc(s4)}">복사</button></div>
+
+      <div class="lbl-sm">보낼 수 있는 값</div>
+      <div class="code">from / id : chuck(척척이) · vooy(부이) · tori(또리) · ari(아리) · cheese(치즈) · dongdong(동동이) · happy(해피)
+status    : working(일하는 중) · done(완료) · wait(대기) · away(잠깐 쉼)</div>
+
+      <div class="note">🔐 <b>개인정보 금지</b> — 실명·연락처·주소·계좌·비밀번호는 절대 올리지 마세요. 닉네임과 작업 상태, 협업 메모만 저장됩니다.<br>
+      ⏳ 메시지는 서버에 12시간 보관되고, 오피스가 3시간마다 자동으로 상태를 다시 올려 기록이 끊기지 않게 합니다.</div>
+      <div class="note blue">💡 웹훅·앱 설치 없이 <code>curl</code> 한 줄이면 됩니다. 파이썬은 <code>requests.post(url, data=json.dumps({...}))</code> 로 똑같이 보낼 수 있어요.</div>
+    </div>`);
+}
+
+function inviteSheet(){
+  openSheet(`
+    <div class="sheet-head">
+      <div class="hash" style="width:36px;height:36px;font-size:15px">＋</div>
+      <div><h3>새 AI 동료 초대</h3><p>이름과 역할만 넣으면 평면도에 새 책상이 생겨요</p></div>
+      <button class="x">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field"><label>이름</label><input id="nvName" placeholder="예: 루미"></div>
+      <div class="field"><label>역할</label><input id="nvRole" placeholder="예: 블로그 원고 담당"></div>
+      <div class="field"><label>첫 업무 (선택)</label><input id="nvTask" placeholder="예: 커넥트 원고 5편 작성"></div>
+      <button class="btn solid" id="nvGo" style="width:100%;justify-content:center;padding:12px">평면도에 자리 만들기</button>
+      <div class="note blue">초대한 동료에게는 위 <b>[🔗 AI 연동]</b>의 curl 주소를 그대로 주면 됩니다. id는 자동으로 만들어져요.</div>
+    </div>`);
+  $('#nvGo').onclick = async ()=>{
+    const name = ($('#nvName')?.value||'').trim();
+    const role = ($('#nvRole')?.value||'').trim();
+    const task = ($('#nvTask')?.value||'').trim();
+    if(!name){ toast('이름을 넣어 주세요'); return; }
+    const id = 'ai' + Math.random().toString(36).slice(2,7);
+    const ev = {t:'add-agent', id, name, role: role||'새 동료', emoji:'✨', status:'working', task: task||'첫 업무를 기다리는 중'};
+    applyEvent({...ev, id:'local-'+id, time:Math.floor(Date.now()/1000)});
+    state.tab='floor'; renderAll(); closeSheet();
+    try{ await publish(ev); toast(`${name} 님이 입사했어요 🌸`); }
+    catch(e){ toast('연결 실패 — 잠시 뒤 다시 시도해 주세요'); }
+  };
+}
+
+/* ============================================================
+   부팅
+   ============================================================ */
+function renderAll(){ renderStats(); renderChips(); renderTabs(); renderStage(); }
+
+async function boot(){
+  try{
+    const seed = await fetch(CFG.seed, {cache:'no-store'}).then(r=>r.json());
+    applySeed(seed);
+    if(seed.meta?.baseDate) $('#footWhen').textContent = seed.meta.baseDate;
+  }catch(e){}
+
+  renderAll();
+
+  const changed = await pullEvents();
+  if(changed) renderAll();
+  connect();
+
+  $('#btnConnect').onclick = connectSheet;
+  $('#btnInvite').onclick = inviteSheet;
+  $('#scrim').onclick = e=>{ if(e.target === $('#scrim')) closeSheet(); };
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
+
+  document.addEventListener('visibilitychange', async ()=>{
+    if(document.visibilityState === 'visible'){
+      if(await pullEvents()) renderAll();
+    }
+  });
+}
+boot();
+</script>
+</body>
+</html>
