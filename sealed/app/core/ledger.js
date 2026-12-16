@@ -1,5 +1,5 @@
 // SEALED — read the on-chain state of a deal.
-import { server } from './network.js';
+import { server } from './network.js?v=20261216a';
 
 export async function balancesFor(claimant) {
   const page = await server()

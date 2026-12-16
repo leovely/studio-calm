@@ -1,9 +1,9 @@
 // SEALED — UI controller (brand / creator / verifier views in one page).
-import * as N from '../core/network.js';
-import * as P from '../core/predicates.js';
-import * as D from '../core/deal.js';
-import * as L from '../core/ledger.js';
-import * as H from '../core/hash.js';
+import * as N from '../core/network.js?v=20261216a';
+import * as P from '../core/predicates.js?v=20261216a';
+import * as D from '../core/deal.js?v=20261216a';
+import * as L from '../core/ledger.js?v=20261216a';
+import * as H from '../core/hash.js?v=20261216a';
 
 const $ = (id) => document.getElementById(id);
 const sdk = () => window.StellarSdk;

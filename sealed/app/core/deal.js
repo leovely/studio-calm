@@ -1,6 +1,6 @@
 // SEALED — deal model and on-chain actions (classic operations only).
-import { sdk, server, submit, FEE, TESTNET_PASSPHRASE } from './network.js';
-import { claimantsFor } from './predicates.js';
+import { sdk, server, submit, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216a';
+import { claimantsFor } from './predicates.js?v=20261216a';
 
 export const MILESTONE_TEMPLATE = [
   { key: 'deposit', label: '계약금', ratio: 0.3 },
