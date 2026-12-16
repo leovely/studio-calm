@@ -1,41 +1,55 @@
 // SEALED — network layer (Stellar testnet only, no server of our own)
-// All on-chain truth is read from Horizon; nothing is custodied by this app.
+// Reads and writes go through plain fetch with an abort timeout, so a stalled
+// request fails visibly instead of freezing the UI. The bundled SDK is used
+// only to build, sign and serialise transactions.
 
 export const HORIZON = 'https://horizon-testnet.stellar.org';
 export const FRIENDBOT = 'https://friendbot.stellar.org';
 export const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
-export const FEE = '100000'; // 0.01 XLM cap per operation — measured testnet p50 is far below
-
-/** @returns {any} stellar-sdk Horizon server */
-export function server() {
-  return new window.StellarSdk.Horizon.Server(HORIZON, { allowHttp: false });
-}
+export const FEE = '100000'; // 0.01 XLM cap per operation
 
 export function sdk() {
   return window.StellarSdk;
 }
 
-/** Fail fast instead of hanging when a Horizon request never settles. */
-export function withTimeout(promise, ms = 20000, label = 'Horizon') {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`${label} 응답 시간 초과 (${Math.round(ms / 1000)}초)`)), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+async function request(path, options = {}, ms = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(HORIZON + path, {
+      ...options,
+      signal: controller.signal,
+      cache: 'no-store',
+      headers: { Accept: 'application/json', ...(options.headers || {}) },
+    });
+    if (res.status === 404) return null;
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(body.title || `Horizon ${res.status}`);
+      err.horizon = body;
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error(`Horizon 응답 시간 초과 (${Math.round(ms / 1000)}초)`);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
+export function horizonGet(path, ms) {
+  return request(path, {}, ms);
+}
+
+/** @returns account record, or null when the account is not funded yet */
 export async function loadAccount(g) {
-  return withTimeout(server().loadAccount(g), 20000, '계정 조회');
+  return horizonGet(`/accounts/${encodeURIComponent(g)}`);
 }
 
 export async function accountExists(g) {
-  try {
-    await loadAccount(g);
-    return true;
-  } catch (e) {
-    if (e && e.response && e.response.status === 404) return false;
-    throw e;
-  }
+  return (await loadAccount(g)) !== null;
 }
 
 export async function fundWithFriendbot(g) {
@@ -48,31 +62,38 @@ export async function fundWithFriendbot(g) {
 }
 
 /**
- * Build, sign and submit a transaction.
+ * Build, sign and submit a transaction. The signed envelope is posted as a
+ * form-encoded `tx` field — the standard Horizon submission endpoint.
  * @param {any} builder TransactionBuilder with operations already added
  * @param {any} keypair signer
  */
 export async function submit(builder, keypair) {
   const tx = builder.setTimeout(180).build();
   tx.sign(keypair);
-  const res = await withTimeout(server().submitTransaction(tx), 30000, '트랜잭션 전송');
+  const res = await request('/transactions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ tx: tx.toXDR() }).toString(),
+  }, 30000);
+  if (!res) throw new Error('트랜잭션 전송 실패 (404)');
   return res;
 }
 
-/** Map raw Horizon/SDK errors into short Korean explanations used by the UI. */
+/** Map Horizon/SDK errors into short Korean explanations used by the UI. */
 export function explainError(e) {
-  const title = (e && e.title) || '';
-  const extras = (e && e.response && e.response.data && e.response.data.extras) || null;
-  const codes = extras && extras.result_codes ? extras.result_codes : null;
-  const txCode = codes && codes.transaction;
-  const opCodes = (codes && codes.operations) || [];
-  if (title === 'tx_bad_seq') return '계정 시퀀스가 어긋났습니다. 새로고침 후 다시 시도해 주세요.';
-  if (title === 'op_underfunded' || opCodes.includes('op_underfunded')) return '잔고가 부족합니다. (마일스톤마다 1 XLM 리저브가 함께 잠깁니다)';
+  if (!e) return '알 수 없는 오류';
+  const body = e.horizon || (e.response && e.response.data) || {};
+  const codes = (body.extras && body.extras.result_codes) || {};
+  const opCodes = codes.operations || [];
+  const title = body.title || e.title || '';
+  if (title === 'tx_bad_seq' || codes.transaction === 'tx_bad_seq') return '계정 시퀀스가 어긋났습니다. 새로고침 후 다시 시도해 주세요.';
+  if (opCodes.includes('op_underfunded') || codes.transaction === 'tx_insufficient_balance') return '잔고가 부족합니다. (마일스톤마다 1 XLM 리저브가 함께 잠깁니다)';
   if (opCodes.includes('op_does_not_exist')) return '해당 Claimable Balance가 이미 수령·회수되었습니다.';
   if (opCodes.includes('op_cannot_claim')) return '아직 수령할 수 없는 시점입니다. (술어: 해제 시각 이전)';
   if (opCodes.includes('op_low_reserve')) return '계정 리저브가 부족합니다.';
-  if (e && e.response && e.response.status === 404) return '온체인에서 찾을 수 없습니다.';
-  if (e && e.message) return e.message;
+  if (opCodes.includes('op_malformed')) return '트랜잭션 형식이 올바르지 않습니다.';
+  if (e.status === 404) return '온체인에서 찾을 수 없습니다.';
+  if (e.message) return e.message;
   return String(e);
 }
 

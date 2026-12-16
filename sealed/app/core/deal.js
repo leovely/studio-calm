@@ -1,6 +1,13 @@
 // SEALED — deal model and on-chain actions (classic operations only).
-import { sdk, server, submit, withTimeout, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216c';
-import { claimantsFor } from './predicates.js?v=20261216c';
+import { sdk, loadAccount, horizonGet, submit, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216d';
+import { claimantsFor } from './predicates.js?v=20261216d';
+
+/** Build an SDK Account from a Horizon account record so TransactionBuilder can use it. */
+async function accountFor(g) {
+  const record = await loadAccount(g);
+  if (!record) throw new Error('지갑 계정이 아직 개설되지 않았습니다. Friendbot 충전이 필요합니다.');
+  return new (sdk().Account)(record.account_id, record.sequence);
+}
 
 export const MILESTONE_TEMPLATE = [
   { key: 'deposit', label: '계약금', ratio: 0.3 },
@@ -59,7 +66,7 @@ export function decodeDeal(str) {
  */
 export async function depositDeal(deal, brandKeypair) {
   const S = sdk();
-  const account = await server().loadAccount(brandKeypair.publicKey());
+  const account = await accountFor(brandKeypair.publicKey());
   const builder = new S.TransactionBuilder(account, {
     fee: FEE,
     networkPassphrase: TESTNET_PASSPHRASE,
@@ -90,13 +97,10 @@ export async function depositDeal(deal, brandKeypair) {
  * identified even when two milestones share the same amount.
  */
 export async function resolveCreatedBalances(deal, ledger) {
-  const page = await withTimeout(
-    server().claimableBalances().claimant(deal.creator.g).limit(50).order('desc').call(),
-    20000,
-    '잔액 조회',
-  );
-  const sameLedger = page.records.filter((r) => String(r.last_modified_ledger) === String(ledger));
-  const pool = sameLedger.length ? sameLedger : page.records.slice(0, 5);
+  const body = await horizonGet(`/claimable_balances?claimant=${encodeURIComponent(deal.creator.g)}&limit=50&order=desc`, 15000);
+  const records = body && body._embedded ? body._embedded.records : [];
+  const sameLedger = records.filter((r) => String(r.last_modified_ledger) === String(ledger));
+  const pool = sameLedger.length ? sameLedger : records.slice(0, 5);
   return deal.milestones.map((m) => {
     const hit = pool.find((r) => {
       if (Number(r.amount) !== Number(m.amount)) return false;
@@ -133,7 +137,7 @@ export function absBeforeFromApi(predicate) {
  */
 export async function claimBalance(balanceId, signerKeypair, memo) {
   const S = sdk();
-  const account = await server().loadAccount(signerKeypair.publicKey());
+  const account = await accountFor(signerKeypair.publicKey());
   const builder = new S.TransactionBuilder(account, {
     fee: FEE,
     networkPassphrase: TESTNET_PASSPHRASE,

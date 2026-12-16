@@ -1,9 +1,9 @@
 // SEALED — UI controller (brand / creator / verifier views in one page).
-import * as N from '../core/network.js?v=20261216c';
-import * as P from '../core/predicates.js?v=20261216c';
-import * as D from '../core/deal.js?v=20261216c';
-import * as L from '../core/ledger.js?v=20261216c';
-import * as H from '../core/hash.js?v=20261216c';
+import * as N from '../core/network.js?v=20261216d';
+import * as P from '../core/predicates.js?v=20261216d';
+import * as D from '../core/deal.js?v=20261216d';
+import * as L from '../core/ledger.js?v=20261216d';
+import * as H from '../core/hash.js?v=20261216d';
 
 const $ = (id) => document.getElementById(id);
 const sdk = () => window.StellarSdk;
@@ -37,11 +37,11 @@ function storeKey(role, kp) {
 async function balanceOf(g) {
   try {
     const acc = await N.loadAccount(g);
-    const native = acc.balances.find((b) => b.asset_type === 'native');
+    if (!acc) return '미개설 (Friendbot 충전 필요)';
+    const native = (acc.balances || []).find((b) => b.asset_type === 'native');
     return native ? `${Number(native.balance).toLocaleString('ko-KR')} XLM` : '0 XLM';
   } catch (e) {
-    if (e && e.response && e.response.status === 404) return '미개설 (Friendbot 충전 필요)';
-    return '조회 실패';
+    return `조회 실패 (${N.explainError(e)})`;
   }
 }
 

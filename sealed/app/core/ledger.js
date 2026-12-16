@@ -1,26 +1,18 @@
-// SEALED — read the on-chain state of a deal.
-import { server, withTimeout } from './network.js?v=20261216c';
+// SEALED — read the on-chain state of a deal (plain Horizon REST reads).
+import { horizonGet } from './network.js?v=20261216d';
 
 export async function balancesFor(claimant) {
-  const page = await withTimeout(
-    server().claimableBalances().claimant(claimant).limit(50).order('desc').call(),
-    20000,
-    '잔액 조회',
-  );
-  return page.records;
+  const body = await horizonGet(`/claimable_balances?claimant=${encodeURIComponent(claimant)}&limit=50&order=desc`, 15000);
+  return body && body._embedded ? body._embedded.records : [];
 }
 
 export async function balanceById(id) {
-  try {
-    return await withTimeout(server().claimableBalances().claimableBalance(id).call(), 20000, '잔액 조회');
-  } catch (e) {
-    if (e && e.response && e.response.status === 404) return null;
-    throw e;
-  }
+  return horizonGet(`/claimable_balances/${encodeURIComponent(id)}`, 15000);
 }
 
 export async function readTransaction(hash) {
-  const tx = await withTimeout(server().transactions().transaction(hash).call(), 20000, '트랜잭션 조회');
+  const tx = await horizonGet(`/transactions/${encodeURIComponent(hash)}`, 15000);
+  if (!tx) throw new Error('트랜잭션을 찾을 수 없습니다.');
   return {
     hash: tx.hash,
     ledger: tx.ledger,
