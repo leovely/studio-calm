@@ -117,34 +117,39 @@ export async function depositDeal(deal, brandKeypair) {
   });
   builder.addMemo(S.Memo.text(`SEAL:${deal.id}`));
   const res = await submit(builder, brandKeypair);
-  const balanceIds = parseCreatedBalances(res.result_xdr);
+  const balanceIds = await resolveCreatedBalances(deal, res.ledger);
   return { hash: res.hash, ledger: res.ledger, balanceIds };
 }
 
-/** Read the claimable balance IDs created by our deposit transaction. */
-export function parseCreatedBalances(resultXdrB64) {
-  const S = sdk();
-  try {
-    const txResult = S.xdr.TransactionResult.fromXDR(resultXdrB64, 'base64');
-    const results = txResult.result().results();
-    const ids = [];
-    results.forEach((opRes) => {
-      const tr = opRes.tr();
-      const arm = tr.switch().name;
-      if (arm === 'createClaimableBalance') {
-        const cb = tr.createClaimableBalanceRes();
-        const balId = cb.balanceId ? cb.balanceId() : null;
-        if (balId) {
-          const v0 = balId.v0();
-          const bytes = Uint8Array.from(v0);
-          ids.push(claimableBalanceIdToString(bytes));
-        }
-      }
+/**
+ * Find the claimable balances this deposit created.
+ * Horizon does not expose the creating transaction, so we match the records that
+ * were last modified in the deposit's ledger, by amount AND by the creator's
+ * unlock time (the predicate's abs_before). Each milestone is then uniquely
+ * identified even when two milestones share the same amount.
+ */
+export async function resolveCreatedBalances(deal, ledger) {
+  const page = await server().claimableBalances().claimant(deal.creator.g).limit(50).order('desc').call();
+  const sameLedger = page.records.filter((r) => String(r.last_modified_ledger) === String(ledger));
+  const pool = sameLedger.length ? sameLedger : page.records.slice(0, 5);
+  return deal.milestones.map((m) => {
+    const hit = pool.find((r) => {
+      if (Number(r.amount) !== Number(m.amount)) return false;
+      const mine = (r.claimants || []).find((c) => c.destination === deal.creator.g);
+      const abs = absBeforeFromApi(mine && mine.predicate);
+      return abs === null ? pool.length === 1 : Number(abs) === Number(m.unlockTs);
     });
-    return ids;
-  } catch (e) {
-    return [];
-  }
+    return hit ? hit.id : null;
+  });
+}
+
+/** Horizon serialises predicates as JSON: {unconditional:true} | {not:{abs_before:"..."}} | {abs_before:"..."} */
+export function absBeforeFromApi(predicate) {
+  if (!predicate || typeof predicate !== 'object') return null;
+  if (predicate.abs_before) return String(predicate.abs_before);
+  if (predicate.absBefore) return String(predicate.absBefore);
+  if (predicate.not) return absBeforeFromApi(predicate.not);
+  return null;
 }
 
 /**

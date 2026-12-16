@@ -5,16 +5,32 @@
 
 import { sdk } from './network.js';
 
-/** creator side: NOT(BEFORE unlock) === unlock <= t < ∞ */
-export function after(tsSeconds) {
+function xdrPred() {
   const S = sdk();
-  return S.ClaimPredicate.predicateNot(S.ClaimPredicate.predicateBeforeAbsoluteTime(String(tsSeconds)));
+  return S.xdr.ClaimPredicate;
 }
 
 /** brand side: BEFORE unlock === 0 <= t < unlock */
 export function before(tsSeconds) {
+  const P = xdrPred();
+  const ts = BigInt(String(Math.floor(Number(tsSeconds))));
+  if (typeof P.claimPredicateBeforeAbsoluteTime === 'function') {
+    return P.claimPredicateBeforeAbsoluteTime(ts);
+  }
+  // older stellar-base: class-based helper
   const S = sdk();
-  return S.ClaimPredicate.predicateBeforeAbsoluteTime(String(tsSeconds));
+  if (S.ClaimPredicate) return S.ClaimPredicate.predicateBeforeAbsoluteTime(String(ts));
+  throw new Error('이 SDK에서 시간 술어를 만들 수 없습니다.');
+}
+
+/** creator side: NOT(BEFORE unlock) === unlock <= t < ∞ */
+export function after(tsSeconds) {
+  const inner = before(tsSeconds);
+  const P = xdrPred();
+  if (typeof P.claimPredicateNot === 'function') return P.claimPredicateNot(inner);
+  const S = sdk();
+  if (S.ClaimPredicate) return S.ClaimPredicate.predicateNot(inner);
+  throw new Error('이 SDK에서 NOT 술어를 만들 수 없습니다.');
 }
 
 /**
@@ -35,22 +51,26 @@ export function toEpoch(localDateTime) {
 }
 
 export function fromEpoch(tsSeconds) {
-  const d = new Date(Number(tsSeconds) * 1000);
-  return d.toISOString();
+  return new Date(Number(tsSeconds) * 1000).toISOString();
 }
 
-/** Human readable Korean/KST label for a unix timestamp. */
+/** Human readable KST label for a unix timestamp. */
 export function labelKst(tsSeconds) {
   const d = new Date(Number(tsSeconds) * 1000);
   return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' });
 }
 
-/** Structural check used by the UI and the test runner. */
+const predType = (pred) => String(pred && pred.type ? pred.type : '');
+
+/** Structural description used by the UI and the test runner. */
 export function describePredicate(pred) {
-  if (!pred || typeof pred.switch !== 'function') return 'unknown';
-  const type = pred.switch().name; // 'claimPredicateUnconditional' | 'claimPredicateBeforeAbsoluteTime' | 'claimPredicateNot'
-  if (type === 'claimPredicateUnconditional') return 'always';
-  if (type === 'claimPredicateBeforeAbsoluteTime') return `before:${pred.absBefore()}`;
-  if (type === 'claimPredicateNot') return `not(${describePredicate(pred.not().value())})`;
-  return type;
+  if (!pred) return 'unknown';
+  const t = predType(pred);
+  if (t === 'claimPredicateUnconditional') return 'always';
+  if (t === 'claimPredicateBeforeAbsoluteTime') return `before:${String(pred.absBefore)}`;
+  if (t === 'claimPredicateNot') {
+    const inner = pred.notPredicate || pred.not;
+    return `not(${describePredicate(inner)})`;
+  }
+  return t || 'unknown';
 }
