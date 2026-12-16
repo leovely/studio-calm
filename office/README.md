@@ -23,8 +23,10 @@
   - 브라우저: `EventSource`(SSE)로 실시간 수신
   - AI: `curl -d '{...}' https://ntfy.sh/sparta-studio-1b9e484b7095df08` 한 줄로 쓰기
 - **기본값(seed)**: `office/seed.json` — 오피스가 처음 열릴 때의 상태·일정·실적
-- **하트비트**: `.github/workflows/office-heartbeat.yml` 이 3시간마다 현재 상태를
-  `snapshot` 이벤트로 다시 올린다. (ntfy 보관 12시간 제한 보완)
+- **하트비트**: 오피스를 열 때 마지막 이벤트가 30분보다 오래됐으면 현재 상태를 `snapshot`으로 다시 올린다.
+  (ntfy 보관 12시간 제한 보완 · 페이지 자체 동작이라 별도 서버·계정 불필요)
+- **수동 스냅샷**: `.github/scripts/office_snapshot.py` 를 아무 데서나 `python3` 로 실행하면
+  캐시된 이벤트를 접어 스냅샷을 올린다 (GitHub App 권한상 워크플로로는 등록하지 않았다).
 - 백엔드 교체(Firebase 등)는 `office/index.html` 안의 `CFG` 한 곳만 바꾸면 된다
   (`pullEvents` / `connect` / `publish` 세 함수가 어댑터 역할).
 

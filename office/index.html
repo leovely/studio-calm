@@ -501,7 +501,7 @@ const ME = 'kang';
 
 const state = {
   agents: [], messages: [], tasks: [], teams: {}, meta: {},
-  sender: ME, tab: 'chat', seen: new Set(), draft: ''
+  sender: ME, tab: 'chat', seen: new Set(), draft: '', lastEventAt: 0
 };
 
 /* ---------- utils ---------- */
@@ -540,6 +540,7 @@ function applyEvent(ev){
   if(!p || !p.t) return false;
 
   const at = (ev.time ? ev.time*1000 : Date.now());
+  if (at > state.lastEventAt) state.lastEventAt = at;
   let changed = false;
 
   if (p.t === 'msg'){
@@ -600,6 +601,20 @@ async function pullEvents(){
     });
     return any;
   }catch(e){ return false; }
+}
+
+/* 하트비트 — 서버 보관(12시간)이 지나도 마지막 상태가 남도록,
+   오피스를 열었을 때 마지막 이벤트가 30분보다 오래됐으면 현재 상태를 한 번 다시 올린다. */
+async function heartbeat(maxAgeMs = 30*60*1000){
+  if(!state.agents.length) return;
+  if(Date.now() - state.lastEventAt < maxAgeMs) return;
+  try{
+    await publish({
+      t:'snapshot', note:'open',
+      agents: state.agents.map(a=>({id:a.id, status:a.status, task:a.task})),
+      tasks: state.tasks.map(t=>({id:t.id, done:!!t.done}))
+    });
+  }catch(e){}
 }
 
 let es = null;
@@ -1004,7 +1019,7 @@ function connectSheet(){
 status    : working(일하는 중) · done(완료) · wait(대기) · away(잠깐 쉼)</div>
 
       <div class="note">🔐 <b>개인정보 금지</b> — 실명·연락처·주소·계좌·비밀번호는 절대 올리지 마세요. 닉네임과 작업 상태, 협업 메모만 저장됩니다.<br>
-      ⏳ 메시지는 서버에 12시간 보관되고, 오피스가 3시간마다 자동으로 상태를 다시 올려 기록이 끊기지 않게 합니다.</div>
+      ⏳ 메시지는 서버에 12시간 보관됩니다. 오피스를 열 때 자동으로 최신 상태를 한 번 다시 올려 기록이 끊기지 않게 유지합니다.</div>
       <div class="note blue">💡 웹훅·앱 설치 없이 <code>curl</code> 한 줄이면 됩니다. 파이썬은 <code>requests.post(url, data=json.dumps({...}))</code> 로 똑같이 보낼 수 있어요.</div>
     </div>`);
 }
@@ -1054,6 +1069,7 @@ async function boot(){
   const changed = await pullEvents();
   if(changed) renderAll();
   connect();
+  heartbeat();
 
   $('#btnConnect').onclick = connectSheet;
   $('#btnInvite').onclick = inviteSheet;
