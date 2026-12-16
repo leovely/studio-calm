@@ -338,7 +338,7 @@ a:hover{text-decoration:underline}
 .task.done .box{background:linear-gradient(135deg,#A98BEA,#8151CC);border-color:transparent}
 .task.done .ttl{text-decoration:line-through;color:#A8A1B6}
 .task .ttl{font-size:13.5px;font-weight:650;color:#3B3450;letter-spacing:-.2px}
-.task .note{margin-top:3px;font-size:12px;color:#9790A8;line-height:1.55}
+.task .tnote{margin-top:4px;font-size:12px;color:#9790A8;line-height:1.6}
 .task .owner{margin-top:6px;display:inline-block;font-size:10.5px;font-weight:700;color:#8B7CB0;background:#F5F0FD;border-radius:999px;padding:2px 9px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mini{background:linear-gradient(180deg,#FDFBFF,#F9F6FE);border:1px solid #F1EBF9;border-radius:18px;padding:15px 17px}
@@ -368,7 +368,7 @@ a:hover{text-decoration:underline}
 .sheet-body{padding:18px 24px 24px}
 .code{
   position:relative;background:#FBF8FF;border:1px solid #EFE8F9;border-radius:14px;
-  padding:13px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.7px;
+  padding:13px 74px 13px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.7px;
   line-height:1.65;color:#4A3D6B;white-space:pre-wrap;word-break:break-all;
 }
 .copy{
@@ -630,7 +630,10 @@ function connect(){
   es.onmessage = (e)=>{
     let ev; try{ ev = JSON.parse(e.data); }catch(err){ return; }
     if(ev.event === 'open'){ setConn('on'); return; }
-    if(applyEvent(ev)) renderAll();
+    if(applyEvent(ev)){
+      renderStats(); renderChips();
+      if(state.tab === 'chat') renderMessages(); else renderStage();
+    }
   };
 }
 function setConn(kind){
@@ -766,9 +769,13 @@ function bubbleHtml(m){
 
 function renderMessages(scroll=false){
   const box = $('#msgs'); if(!box) return;
+  const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 90;
   const list = state.messages.slice().sort((a,b)=> new Date(a.at) - new Date(b.at));
   box.innerHTML = list.map(bubbleHtml).join('') || `<p class="sec-sub" style="padding:20px 0">아직 메모가 없어요. 첫 협업 메모를 남겨보세요 🌸</p>`;
-  if(scroll) box.scrollTop = box.scrollHeight;
+  if(scroll || nearBottom){
+    const pin = ()=>{ box.scrollTop = box.scrollHeight; };
+    pin(); requestAnimationFrame(pin); setTimeout(pin, 180); setTimeout(pin, 500);
+  }
 }
 
 /* ---------- 전체 평면도 ---------- */
@@ -806,7 +813,7 @@ function viewCeo(){
       <div class="box">✓</div>
       <div>
         <div class="ttl">${esc(t.title)}</div>
-        ${t.note?`<div class="note">${linkify(t.note)}${t.link?` · <a href="${esc(t.link)}" target="_blank" rel="noopener">바로 열기</a>`:''}</div>`:(t.link?`<div class="note"><a href="${esc(t.link)}" target="_blank" rel="noopener">바로 열기</a></div>`:'')}
+        ${t.note?`<div class="tnote">${linkify(t.note)}${t.link?` · <a href="${esc(t.link)}" target="_blank" rel="noopener">바로 열기</a>`:''}</div>`:(t.link?`<div class="tnote"><a href="${esc(t.link)}" target="_blank" rel="noopener">바로 열기</a></div>`:'')}
         ${t.owner?`<span class="owner">${esc(t.owner)}</span>`:''}
       </div>
     </div>`).join('');
