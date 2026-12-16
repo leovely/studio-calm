@@ -16,7 +16,7 @@ import json
 import sys
 import urllib.request
 
-TOPIC = "sparta-studio-1b9e484b7095df08"
+TOPIC = "sparta-studio-3d82bb9c523c2fb9"
 BASE = f"https://ntfy.sh/{TOPIC}"
 UA = {"User-Agent": "sparta-office-heartbeat/1.0"}
 

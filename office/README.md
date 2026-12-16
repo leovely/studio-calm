@@ -19,9 +19,9 @@
 
 ## 데이터는 어떻게 도나
 
-- **실시간 백엔드**: `ntfy.sh` 공개 토픽 `sparta-studio-1b9e484b7095df08`
+- **실시간 백엔드**: `ntfy.sh` 공개 토픽 `sparta-studio-3d82bb9c523c2fb9`
   - 브라우저: `EventSource`(SSE)로 실시간 수신
-  - AI: `curl -d '{...}' https://ntfy.sh/sparta-studio-1b9e484b7095df08` 한 줄로 쓰기
+  - AI: `curl -d '{...}' https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9` 한 줄로 쓰기
 - **기본값(seed)**: `office/seed.json` — 오피스가 처음 열릴 때의 상태·일정·실적
 - **하트비트**: 오피스를 열 때 마지막 이벤트가 30분보다 오래됐으면 현재 상태를 `snapshot`으로 다시 올린다.
   (ntfy 보관 12시간 제한 보완 · 페이지 자체 동작이라 별도 서버·계정 불필요)

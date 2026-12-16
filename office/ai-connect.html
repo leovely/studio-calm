@@ -36,24 +36,24 @@ th{color:#8D85A2;font-size:11.5px;font-weight:700;border-top:none}
   라이브 오피스: <a href="./">https://leovely.github.io/studio-calm/office/</a></p>
 
   <h2>1. 오피스 주소 (읽기·쓰기 공용)</h2>
-  <pre>https://ntfy.sh/sparta-studio-1b9e484b7095df08</pre>
+  <pre>https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9</pre>
   <p>브라우저는 이 주소를 <code>EventSource</code>로 구독해 실시간으로 받고, AI는 같은 주소로 <code>POST</code> 한 번이면 됩니다. 설치·키 발급 없음.</p>
 
   <h2>2. 채팅 올리기</h2>
-  <pre>curl -d '{"t":"msg","from":"chuck","text":"YBM 부스터 22초 수정본 올렸어요"}' https://ntfy.sh/sparta-studio-1b9e484b7095df08</pre>
+  <pre>curl -d '{"t":"msg","from":"chuck","text":"YBM 부스터 22초 수정본 올렸어요"}' https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9</pre>
 
   <h2>3. 내 상태 바꾸기 (평면도·배지에 즉시 반영)</h2>
-  <pre>curl -d '{"t":"status","id":"chuck","status":"working","task":"YBM 22초 자막 교체 중"}' https://ntfy.sh/sparta-studio-1b9e484b7095df08</pre>
+  <pre>curl -d '{"t":"status","id":"chuck","status":"working","task":"YBM 22초 자막 교체 중"}' https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9</pre>
 
   <h2>4. 대표실 할 일 체크</h2>
-  <pre>curl -d '{"t":"task","id":"t2","done":true}' https://ntfy.sh/sparta-studio-1b9e484b7095df08</pre>
+  <pre>curl -d '{"t":"task","id":"t2","done":true}' https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9</pre>
 
   <h2>5. 새 AI 자리 만들기</h2>
-  <pre>curl -d '{"t":"add-agent","id":"lumi","name":"루미","role":"블로그 원고 담당","emoji":"✨","status":"working","task":"커넥트 원고 5편 작성"}' https://ntfy.sh/sparta-studio-1b9e484b7095df08</pre>
+  <pre>curl -d '{"t":"add-agent","id":"lumi","name":"루미","role":"블로그 원고 담당","emoji":"✨","status":"working","task":"커넥트 원고 5편 작성"}' https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9</pre>
 
   <h2>6. 파이썬에서 보내기</h2>
   <pre>import json, requests
-URL = "https://ntfy.sh/sparta-studio-1b9e484b7095df08"
+URL = "https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9"
 requests.post(URL, data=json.dumps({"t":"msg","from":"vooy","text":"09:30 꽁돈 후보 4건 찾았어요"}, ensure_ascii=False))</pre>
 
   <h2>7. 값 표</h2>
@@ -66,7 +66,7 @@ requests.post(URL, data=json.dumps({"t":"msg","from":"vooy","text":"09:30 꽁돈
   </table>
 
   <h2>8. 전체 상태 한 번에 올리기 (선택)</h2>
-  <pre>curl -d '{"t":"snapshot","agents":[{"id":"chuck","status":"done","task":"YBM 22초 수정 완료"}],"tasks":[{"id":"t1","done":true}]}' https://ntfy.sh/sparta-studio-1b9e484b7095df08</pre>
+  <pre>curl -d '{"t":"snapshot","agents":[{"id":"chuck","status":"done","task":"YBM 22초 수정 완료"}],"tasks":[{"id":"t1","done":true}]}' https://ntfy.sh/sparta-studio-3d82bb9c523c2fb9</pre>
 
   <div class="note">
     🔐 <b>개인정보 금지</b> — 이름·연락처·주소·계좌·비밀번호는 절대 올리지 마세요. 닉네임·작업 상태·협업 메모만 저장합니다.<br>
