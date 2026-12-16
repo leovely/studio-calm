@@ -1,6 +1,6 @@
 // SEALED — deal model and on-chain actions (classic operations only).
-import { sdk, server, submit, withTimeout, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216b';
-import { claimantsFor } from './predicates.js?v=20261216b';
+import { sdk, server, submit, withTimeout, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216c';
+import { claimantsFor } from './predicates.js?v=20261216c';
 
 export const MILESTONE_TEMPLATE = [
   { key: 'deposit', label: '계약금', ratio: 0.3 },
@@ -73,7 +73,12 @@ export async function depositDeal(deal, brandKeypair) {
   });
   builder.addMemo(S.Memo.text(`SEAL:${deal.id}`));
   const res = await submit(builder, brandKeypair);
-  const balanceIds = await resolveCreatedBalances(deal, res.ledger);
+  let balanceIds = await resolveCreatedBalances(deal, res.ledger);
+  // Horizon's balance index can lag a moment behind the ledger close
+  for (let attempt = 0; attempt < 3 && balanceIds.some((id) => !id); attempt += 1) {
+    await new Promise((r) => setTimeout(r, 1500));
+    balanceIds = await resolveCreatedBalances(deal, res.ledger);
+ }
   return { hash: res.hash, ledger: res.ledger, balanceIds };
 }
 
@@ -103,11 +108,19 @@ export async function resolveCreatedBalances(deal, ledger) {
   });
 }
 
-/** Horizon serialises predicates as JSON: {unconditional:true} | {not:{abs_before:"..."}} | {abs_before:"..."} */
+/**
+ * Horizon serialises predicates as JSON, for example
+ * {not: {abs_before: "2026-12-16T02:50:00Z", abs_before_epoch: "1797389400"}}.
+ * Returns unix seconds as a string.
+ */
 export function absBeforeFromApi(predicate) {
   if (!predicate || typeof predicate !== 'object') return null;
-  if (predicate.abs_before) return String(predicate.abs_before);
+  if (predicate.abs_before_epoch) return String(predicate.abs_before_epoch);
   if (predicate.absBefore) return String(predicate.absBefore);
+  if (predicate.abs_before) {
+    const ms = Date.parse(predicate.abs_before);
+    return Number.isNaN(ms) ? null : String(Math.floor(ms / 1000));
+  }
   if (predicate.not) return absBeforeFromApi(predicate.not);
   return null;
 }

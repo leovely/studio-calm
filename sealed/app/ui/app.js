@@ -1,9 +1,9 @@
 // SEALED — UI controller (brand / creator / verifier views in one page).
-import * as N from '../core/network.js?v=20261216b';
-import * as P from '../core/predicates.js?v=20261216b';
-import * as D from '../core/deal.js?v=20261216b';
-import * as L from '../core/ledger.js?v=20261216b';
-import * as H from '../core/hash.js?v=20261216b';
+import * as N from '../core/network.js?v=20261216c';
+import * as P from '../core/predicates.js?v=20261216c';
+import * as D from '../core/deal.js?v=20261216c';
+import * as L from '../core/ledger.js?v=20261216c';
+import * as H from '../core/hash.js?v=20261216c';
 
 const $ = (id) => document.getElementById(id);
 const sdk = () => window.StellarSdk;
@@ -115,6 +115,7 @@ async function onDeposit() {
     const res = await D.depositDeal(deal, state.brand);
     deal.milestones.forEach((m, i) => { m.balanceId = res.balanceIds[i] || null; });
     deal.depositTx = res.hash;
+    deal.depositLedger = res.ledger;
     saveDeal(deal);
     openDeal(deal);
     log(`예치 완료 · 3개 마일스톤 원자 예치 (ledger ${res.ledger})`, res.hash);
@@ -170,9 +171,21 @@ function openDeal(deal) {
   renderDeal();
 }
 
+async function ensureBalanceIds(deal) {
+  if (!deal || deal.milestones.every((m) => m.balanceId)) return;
+  try {
+    const ids = await D.resolveCreatedBalances(deal, deal.depositLedger);
+    deal.milestones.forEach((m, i) => { if (!m.balanceId && ids[i]) m.balanceId = ids[i]; });
+    if (deal.milestones.some((m) => m.balanceId)) saveDeal(deal);
+  } catch (e) {
+    log(`온체인 잔액 확인 실패: ${N.explainError(e)}`);
+  }
+}
+
 async function renderDeal() {
   const deal = state.deal;
   if (!deal) return;
+  await ensureBalanceIds(deal);
   const tbody = $('deal-rows');
   tbody.innerHTML = '';
   for (const m of deal.milestones) {

@@ -3,7 +3,7 @@
 // and the creator can claim from unlock onwards, forever. The two windows
 // cover all of time, so no money can ever be locked permanently.
 
-import { sdk } from './network.js?v=20261216b';
+import { sdk } from './network.js?v=20261216c';
 
 function xdrPred() {
   const S = sdk();

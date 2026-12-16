@@ -28,10 +28,10 @@
 </main>
 <script src="../app/vendor/stellar-sdk.min.js"></script>
 <script type="module">
-import * as D from '../app/core/deal.js?v=20261216b';
-import * as P from '../app/core/predicates.js?v=20261216b';
-import * as L from '../app/core/ledger.js?v=20261216b';
-import * as H from '../app/core/hash.js?v=20261216b';
+import * as D from '../app/core/deal.js?v=20261216c';
+import * as P from '../app/core/predicates.js?v=20261216c';
+import * as L from '../app/core/ledger.js?v=20261216c';
+import * as H from '../app/core/hash.js?v=20261216c';
 
 const results = [];
 function ok(name, cond, detail = '') {
@@ -145,6 +145,8 @@ await section('9. Horizon 술어 파싱', async () => {
   const notJson = { not: { abs_before: '1765003600' } };
   const beforeJson = { abs_before: '1765003600' };
   const uncondJson = { unconditional: true };
+  ok('not(abs_before_epoch) 추출', D.absBeforeFromApi({not:{abs_before:'2025-12-06T03:00:00Z', abs_before_epoch:'1765003600'}}) === '1765003600');
+  ok('ISO abs_before 변환', D.absBeforeFromApi({abs_before:'2025-12-06T03:00:00Z'}) !== null, String(D.absBeforeFromApi({abs_before:'2025-12-06T03:00:00Z'})));
   ok('not(abs_before) 추출', D.absBeforeFromApi(notJson) === '1765003600', String(D.absBeforeFromApi(notJson)));
   ok('abs_before 추출', D.absBeforeFromApi(beforeJson) === '1765003600', String(D.absBeforeFromApi(beforeJson)));
   ok('unconditional = null', D.absBeforeFromApi(uncondJson) === null);
