@@ -1,6 +1,6 @@
 // SEALED — deal model and on-chain actions (classic operations only).
-import { sdk, loadAccount, horizonGet, submit, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216d';
-import { claimantsFor } from './predicates.js?v=20261216d';
+import { sdk, loadAccount, horizonGet, submit, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216e';
+import { claimantsFor } from './predicates.js?v=20261216e';
 
 /** Build an SDK Account from a Horizon account record so TransactionBuilder can use it. */
 async function accountFor(g) {
