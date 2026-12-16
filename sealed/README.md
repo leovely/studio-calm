@@ -9,7 +9,7 @@ delivered file's SHA-256 into the payment memo, so "proof of delivery = payment 
 
 - Live app: https://leovely.github.io/studio-calm/sealed/
 - Delivery verifier: https://leovely.github.io/studio-calm/sealed/verify.html
-- Test runner (43 assertions): https://leovely.github.io/studio-calm/sealed/tests/
+- Test runner (51 assertions): https://leovely.github.io/studio-calm/sealed/tests/
 - On-chain evidence: [`docs/EVIDENCE.md`](docs/EVIDENCE.md) · protocol: [`docs/PROTOCOL.md`](docs/PROTOCOL.md)
 
 No smart contract, no server, no custody. Only classic Stellar operations
@@ -93,7 +93,7 @@ Not included (honest limits, also printed in the app footer):
 sealed/
 ├─ index.html              brand / creator app (one page, no build)
 ├─ verify.html             file → SHA-256 → on-chain memo verifier
-├─ tests/index.html        browser test runner (43 assertions, 0 dependencies)
+├─ tests/index.html        browser test runner (51 assertions, 0 dependencies)
 ├─ app/core/network.js     Horizon endpoints, submit, error mapping
 ├─ app/core/predicates.js  before/after predicates, time conversion
 ├─ app/core/deal.js        deal model, atomic deposit, claim/reclaim, link encoding

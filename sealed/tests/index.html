@@ -142,13 +142,13 @@ await section('8. 해시', async () => {
 });
 
 await section('9. Horizon 술어 파싱', async () => {
-  const notJson = { not: { abs_before: '1765003600' } };
-  const beforeJson = { abs_before: '1765003600' };
+  const notJson = { not: { abs_before: '2025-12-06T03:00:00Z' } };
+  const beforeJson = { abs_before: '2025-12-06T03:00:00Z' };
   const uncondJson = { unconditional: true };
   ok('not(abs_before_epoch) 추출', D.absBeforeFromApi({not:{abs_before:'2025-12-06T03:00:00Z', abs_before_epoch:'1765003600'}}) === '1765003600');
   ok('ISO abs_before 변환', D.absBeforeFromApi({abs_before:'2025-12-06T03:00:00Z'}) !== null, String(D.absBeforeFromApi({abs_before:'2025-12-06T03:00:00Z'})));
-  ok('not(abs_before) 추출', D.absBeforeFromApi(notJson) === '1765003600', String(D.absBeforeFromApi(notJson)));
-  ok('abs_before 추출', D.absBeforeFromApi(beforeJson) === '1765003600', String(D.absBeforeFromApi(beforeJson)));
+  ok('not(abs_before ISO) 추출', D.absBeforeFromApi(notJson) === '1764990000', String(D.absBeforeFromApi(notJson)));
+  ok('abs_before ISO 추출', D.absBeforeFromApi(beforeJson) === '1764990000', String(D.absBeforeFromApi(beforeJson)));
   ok('unconditional = null', D.absBeforeFromApi(uncondJson) === null);
   ok('null 안전', D.absBeforeFromApi(null) === null);
 });
