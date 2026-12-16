@@ -13,6 +13,7 @@ Exit code 0 when the check passes, 1 when it does not, 2 on usage/network error.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import sys
@@ -40,6 +41,11 @@ def verify_tx(tx_hash: str, file_path: str | None) -> int:
     print(f"successful  : {tx['successful']}")
     print(f"memo_type   : {tx.get('memo_type') or '(none)'}")
     print(f"memo        : {tx.get('memo') or '(none)'}")
+    if tx.get("memo_type") == "hash" and tx.get("memo"):
+        try:
+            print(f"memo(hex)   : {base64.b64decode(tx['memo']).hex()}")
+        except Exception:
+            pass
     print(f"created_at  : {tx.get('created_at')}")
 
     ops = get_json(f"/transactions/{tx_hash}/operations")
@@ -57,8 +63,13 @@ def verify_tx(tx_hash: str, file_path: str | None) -> int:
     print(f"file        : {file_path}")
     print(f"sha256      : {local}")
 
-    onchain = (tx.get("memo") or "").lower()
-    if tx.get("memo_type") == "hash" and onchain == local:
+    onchain = ''
+    if tx.get("memo_type") == "hash" and tx.get("memo"):
+        try:
+            onchain = base64.b64decode(tx["memo"]).hex()
+        except Exception:
+            onchain = ""
+    if onchain and onchain == local:
         print("VERDICT     : MATCH — 이 파일이 이 결제의 납품 증빙입니다.")
         return 0
     print("VERDICT     : NO MATCH — 파일 해시와 트랜잭션 메모가 다릅니다.")

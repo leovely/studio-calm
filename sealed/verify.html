@@ -78,7 +78,15 @@ $('run').onclick = async () => {
     const fh = await H.hashFile(file);
     row('파일 해시', fh.hex);
     row('파일', `${fh.name} · ${fh.size} bytes`);
-    const match = tx.memoType === 'hash' && String(tx.memo).toLowerCase() === fh.hex.toLowerCase();
+    let onchainHex = '';
+    if (tx.memoType === 'hash' && tx.memo) {
+      try {
+        const raw = atob(tx.memo);
+        onchainHex = Array.from(raw).map((ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+      } catch (e) { onchainHex = ''; }
+    }
+    if (onchainHex) row('메모(hex)', onchainHex);
+    const match = tx.memoType === 'hash' && onchainHex === fh.hex.toLowerCase();
     verdict.className = 'verdict ' + (match ? 'ok' : 'bad');
     verdict.textContent = match ? '일치 — 이 결제의 메모가 이 파일의 SHA-256입니다.' : '불일치 — 이 파일은 이 트랜잭션의 납품 증빙이 아닙니다.';
   } catch (e) {
