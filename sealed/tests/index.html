@@ -92,9 +92,11 @@ await section('4. 술어', async () => {
   const ts = 1765003600;
   ok('after = NOT(BEFORE)', P.describePredicate(P.after(ts)) === `not(before:${ts})`, P.describePredicate(P.after(ts)));
   ok('before = BEFORE', P.describePredicate(P.before(ts)) === `before:${ts}`, P.describePredicate(P.before(ts)));
-  const cl = P.claimantsFor('GCREATOR', 'GBRAND', ts);
+  const kpC = window.StellarSdk.Keypair.random().publicKey();
+  const kpB = window.StellarSdk.Keypair.random().publicKey();
+  const cl = P.claimantsFor(kpC, kpB, ts);
   ok('claimant 2명', cl.length === 2, String(cl.length));
-  ok('claimant 목적지', cl[0].destination === 'GCREATOR' && cl[1].destination === 'GBRAND', `${cl[0].destination}/${cl[1].destination}`);
+  ok('claimant 목적지', cl[0].destination === kpC && cl[1].destination === kpB, `${cl[0].destination.slice(0, 6)}…/${cl[1].destination.slice(0, 6)}…`);
   ok('크리에이터 술어', P.describePredicate(cl[0].predicate) === `not(before:${ts})`, P.describePredicate(cl[0].predicate));
   ok('브랜드 술어', P.describePredicate(cl[1].predicate) === `before:${ts}`, P.describePredicate(cl[1].predicate));
 });
