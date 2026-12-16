@@ -18,10 +18,17 @@ export function newDealId(rand = Math.random) {
 }
 
 export function amount7(xlm) {
-  const n = Number(xlm);
-  if (!Number.isFinite(n) || n <= 0) throw new Error('금액은 0보다 커야 합니다.');
-  if (Math.round(n * 1e7) !== n * 1e7) throw new Error('금액은 소수점 7자리까지만 가능합니다.');
-  return n.toFixed(7);
+  const s = String(xlm).trim();
+  const m = /^(\d+)(?:\.(\d{1,7}))?$/.exec(s);
+  if (!m) {
+    const n = Number(s);
+    if (Number.isFinite(n) && n <= 0) throw new Error('금액은 0보다 커야 합니다.');
+    throw new Error('금액은 소수점 7자리까지만 가능합니다.');
+  }
+  const int = m[1];
+  const frac = (m[2] || '').padEnd(7, '0');
+  if (Number(int) === 0 && Number(frac) === 0) throw new Error('금액은 0보다 커야 합니다.');
+  return `${int}.${frac}`;
 }
 
 export function totalAmount(milestones) {
