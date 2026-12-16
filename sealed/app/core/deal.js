@@ -53,50 +53,6 @@ export function decodeDeal(str) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-function crc16xmodem(bytes) {
-  let crc = 0x0000;
-  for (let i = 0; i < bytes.length; i += 1) {
-    crc ^= bytes[i] << 8;
-    for (let j = 0; j < 8; j += 1) {
-      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-    }
-  }
-  return crc & 0xffff;
-}
-
-/** strkey 'B...' for a claimable balance hash (version byte 0x00 + 32-byte hash + CRC16) */
-export function claimableBalanceIdToString(hashBytes) {
-  const S = sdk();
-  const bytes32 = Uint8Array.from(hashBytes).subarray(0, 32);
-  if (S.StrKey && typeof S.StrKey.encodeClaimableBalance === 'function') {
-    try {
-      const enc = S.StrKey.encodeClaimableBalance(bytes32);
-      if (typeof enc === 'string' && enc.length > 0) return enc;
-    } catch (e) { /* fall through to the manual encoder below */ }
-  }
-  const payload = new Uint8Array(1 + 32);
-  payload[0] = 0x00;
-  payload.set(bytes32, 1);
-  const crc = crc16xmodem(payload);
-  const full = new Uint8Array(payload.length + 2);
-  full.set(payload, 0);
-  full[payload.length] = crc & 0xff;
-  full[payload.length + 1] = (crc >> 8) & 0xff;
-  let bits = 0;
-  let value = 0;
-  let out = '';
-  for (let i = 0; i < full.length; i += 1) {
-    value = (value << 8) | full[i];
-    bits += 8;
-    while (bits >= 5) {
-      out += B32[(value >>> (bits - 5)) & 31];
-      bits -= 5;
-    }
-  }
-  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
-  return out;
-}
-
 /**
  * Create the whole deal in ONE transaction: 3 createClaimableBalance operations.
  * Atomic by construction — if any operation fails the transaction fails.

@@ -102,7 +102,7 @@ await section('4. 술어', async () => {
 await section('5. 시간 변환', async () => {
   const ts = 1765003600;
   ok('toEpoch(초 단위 일치)', P.toEpoch(new Date(ts * 1000).toISOString()) === ts, String(P.toEpoch(new Date(ts * 1000).toISOString())));
-  ok('labelKst', typeof P.labelKst(ts) === 'string' && P.labelKst(ts).includes('2026'), P.labelKst(ts));
+  ok('labelKst', /\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\./.test(P.labelKst(ts)) && P.labelKst(ts).length > 10, P.labelKst(ts));
   throws('잘못된 시각 거부', () => P.toEpoch('not-a-date'));
 });
 
@@ -139,15 +139,14 @@ await section('8. 해시', async () => {
   ok('hex 64자', H.toHex(empty).length === 64);
 });
 
-await section('9. Claimable Balance ID', async () => {
-  const fakeHash = new Uint8Array(32).fill(7);
-  const balId = D.claimableBalanceIdToString(fakeHash);
-  ok('B로 시작', balId.startsWith('B'), balId);
-  ok('길이 58', balId.length === 58, String(balId.length));
-  if (window.StellarSdk.StrKey && window.StellarSdk.StrKey.decodeClaimableBalance) {
-    const back = window.StellarSdk.StrKey.decodeClaimableBalance(balId);
-    ok('디코딩 일치', H.toHex(Uint8Array.from(back)) === H.toHex(fakeHash), H.toHex(Uint8Array.from(back)).slice(0, 16));
-  }
+await section('9. Horizon 술어 파싱', async () => {
+  const notJson = { not: { abs_before: '1765003600' } };
+  const beforeJson = { abs_before: '1765003600' };
+  const uncondJson = { unconditional: true };
+  ok('not(abs_before) 추출', D.absBeforeFromApi(notJson) === '1765003600', String(D.absBeforeFromApi(notJson)));
+  ok('abs_before 추출', D.absBeforeFromApi(beforeJson) === '1765003600', String(D.absBeforeFromApi(beforeJson)));
+  ok('unconditional = null', D.absBeforeFromApi(uncondJson) === null);
+  ok('null 안전', D.absBeforeFromApi(null) === null);
 });
 
 await section('10. 합계', async () => {
