@@ -70,13 +70,23 @@ export async function fundWithFriendbot(g) {
 export async function submit(builder, keypair) {
   const tx = builder.setTimeout(180).build();
   tx.sign(keypair);
-  const res = await request('/transactions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ tx: tx.toXDR() }).toString(),
-  }, 30000);
-  if (!res) throw new Error('트랜잭션 전송 실패 (404)');
-  return res;
+  const hash = tx.hash().toString('hex');
+  try {
+    const res = await request('/transactions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ tx: tx.toXDR() }).toString(),
+    }, 20000);
+    if (res) return res;
+  } catch (e) {
+    // The POST may have landed even though the response never arrived: check first.
+    const landed = await horizonGet(`/transactions/${hash}`, 10000).catch(() => null);
+    if (landed) return landed;
+    // Fall back to the SDK's own transport (different connection settings).
+    const server = new (sdk().Horizon.Server)(HORIZON);
+    return server.submitTransaction(tx);
+  }
+  throw new Error('트랜잭션 전송 실패 (404)');
 }
 
 /** Map Horizon/SDK errors into short Korean explanations used by the UI. */
