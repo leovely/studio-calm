@@ -1,6 +1,6 @@
 // SEALED — deal model and on-chain actions (classic operations only).
-import { sdk, server, submit, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216a';
-import { claimantsFor } from './predicates.js?v=20261216a';
+import { sdk, server, submit, withTimeout, FEE, TESTNET_PASSPHRASE } from './network.js?v=20261216b';
+import { claimantsFor } from './predicates.js?v=20261216b';
 
 export const MILESTONE_TEMPLATE = [
   { key: 'deposit', label: '계약금', ratio: 0.3 },
@@ -85,7 +85,11 @@ export async function depositDeal(deal, brandKeypair) {
  * identified even when two milestones share the same amount.
  */
 export async function resolveCreatedBalances(deal, ledger) {
-  const page = await server().claimableBalances().claimant(deal.creator.g).limit(50).order('desc').call();
+  const page = await withTimeout(
+    server().claimableBalances().claimant(deal.creator.g).limit(50).order('desc').call(),
+    20000,
+    '잔액 조회',
+  );
   const sameLedger = page.records.filter((r) => String(r.last_modified_ledger) === String(ledger));
   const pool = sameLedger.length ? sameLedger : page.records.slice(0, 5);
   return deal.milestones.map((m) => {

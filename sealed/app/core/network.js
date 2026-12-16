@@ -15,8 +15,17 @@ export function sdk() {
   return window.StellarSdk;
 }
 
+/** Fail fast instead of hanging when a Horizon request never settles. */
+export function withTimeout(promise, ms = 20000, label = 'Horizon') {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} 응답 시간 초과 (${Math.round(ms / 1000)}초)`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 export async function loadAccount(g) {
-  return server().loadAccount(g);
+  return withTimeout(server().loadAccount(g), 20000, '계정 조회');
 }
 
 export async function accountExists(g) {
@@ -46,7 +55,7 @@ export async function fundWithFriendbot(g) {
 export async function submit(builder, keypair) {
   const tx = builder.setTimeout(180).build();
   tx.sign(keypair);
-  const res = await server().submitTransaction(tx);
+  const res = await withTimeout(server().submitTransaction(tx), 30000, '트랜잭션 전송');
   return res;
 }
 

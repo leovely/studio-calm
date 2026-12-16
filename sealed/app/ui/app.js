@@ -1,9 +1,9 @@
 // SEALED — UI controller (brand / creator / verifier views in one page).
-import * as N from '../core/network.js?v=20261216a';
-import * as P from '../core/predicates.js?v=20261216a';
-import * as D from '../core/deal.js?v=20261216a';
-import * as L from '../core/ledger.js?v=20261216a';
-import * as H from '../core/hash.js?v=20261216a';
+import * as N from '../core/network.js?v=20261216b';
+import * as P from '../core/predicates.js?v=20261216b';
+import * as D from '../core/deal.js?v=20261216b';
+import * as L from '../core/ledger.js?v=20261216b';
+import * as H from '../core/hash.js?v=20261216b';
 
 const $ = (id) => document.getElementById(id);
 const sdk = () => window.StellarSdk;
@@ -45,12 +45,16 @@ async function balanceOf(g) {
   }
 }
 
-async function renderWallets() {
-  for (const role of ['brand', 'creator']) {
+function renderWallets() {
+  ['brand', 'creator'].forEach((role) => {
     const kp = state[role];
     $(`${role}-addr`).textContent = kp ? kp.publicKey() : '—';
-    $(`${role}-bal`).textContent = kp ? await balanceOf(kp.publicKey()) : '지갑 없음';
-  }
+    if (!kp) {
+      $(`${role}-bal`).textContent = '지갑 없음';
+      return;
+    }
+    balanceOf(kp.publicKey()).then((text) => { $(`${role}-bal`).textContent = text; });
+  });
   if (state.creator) $('creator-input').value = state.creator.publicKey();
   updateButtons();
 }

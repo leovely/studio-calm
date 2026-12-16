@@ -1,19 +1,18 @@
 // SEALED — read the on-chain state of a deal.
-import { server } from './network.js?v=20261216a';
+import { server, withTimeout } from './network.js?v=20261216b';
 
 export async function balancesFor(claimant) {
-  const page = await server()
-    .claimableBalances()
-    .claimant(claimant)
-    .limit(50)
-    .order('desc')
-    .call();
+  const page = await withTimeout(
+    server().claimableBalances().claimant(claimant).limit(50).order('desc').call(),
+    20000,
+    '잔액 조회',
+  );
   return page.records;
 }
 
 export async function balanceById(id) {
   try {
-    return await server().claimableBalances().claimableBalance(id).call();
+    return await withTimeout(server().claimableBalances().claimableBalance(id).call(), 20000, '잔액 조회');
   } catch (e) {
     if (e && e.response && e.response.status === 404) return null;
     throw e;
@@ -21,7 +20,7 @@ export async function balanceById(id) {
 }
 
 export async function readTransaction(hash) {
-  const tx = await server().transactions().transaction(hash).call();
+  const tx = await withTimeout(server().transactions().transaction(hash).call(), 20000, '트랜잭션 조회');
   return {
     hash: tx.hash,
     ledger: tx.ledger,
