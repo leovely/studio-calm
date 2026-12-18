@@ -103,11 +103,18 @@ async function boot() {
 const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function send(request) {
-  if (!site) return;
   const text = String(request || '').trim();
   if (!text) {
     ui.notice('Type what you need first — for example “movers and a cleaner on 2026-12-22, budget $400”. Or press “Run the demo request”.');
     return;
+  }
+  // The published files load while the visitor may already be typing: wait for them
+  // instead of dropping the message.
+  if (!site) {
+    ui.busy(true, 'Loading the network…');
+    await bootPromise;
+    ui.busy(false);
+    if (!site) return;
   }
   // A new request opens a new round: the previous round's quotes, total and hold
   // buttons are dropped before any vendor is asked again.
@@ -312,4 +319,4 @@ $('#request')?.addEventListener('keydown', (event) => {
   send($('#request').value);
 });
 
-boot();
+const bootPromise = boot();
