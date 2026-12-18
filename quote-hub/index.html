@@ -36,9 +36,9 @@
     <div id="transcript" class="transcript" aria-live="polite"></div>
     <div class="composer">
       <label class="sr-only" for="request">What do you need done?</label>
-      <textarea id="request" rows="3" placeholder="e.g. I'm moving into a one-bedroom flat next Saturday and need movers, a cleaner and two shelves mounted. Budget $700."></textarea>
+      <textarea id="request" rows="3" data-agent-check="input" placeholder="e.g. I'm moving into a one-bedroom flat next Saturday and need movers, a cleaner and two shelves mounted. Budget $700."></textarea>
       <div class="composer-row">
-        <button id="send" type="button">Ask the desk</button>
+        <button id="send" type="button" data-agent-check="send">Ask the desk</button>
         <button id="demoBtn" type="button" class="ghost">▶ Run the demo request</button>
         <span class="hint">⌘/Ctrl + Enter sends · no key needed in simulation</span>
       </div>
@@ -94,11 +94,11 @@
       <input id="modelName" type="text" placeholder="alibaba/qwen3.8-flash" autocomplete="off">
     </label>
     <label class="field">API key
-      <input id="apiKey" type="password" placeholder="sk-…" autocomplete="off">
+      <input id="apiKey" type="password" data-agent-check="key" placeholder="sk-…" autocomplete="off">
     </label>
     <p class="status" id="settingsStatus" role="status"></p>
     <div class="dialog-actions">
-      <button type="submit">Save</button>
+      <button type="submit" data-agent-check="key-save">Save</button>
       <button type="button" id="testBtn" class="ghost">Test connection</button>
       <button type="button" id="clearKey" class="ghost danger">Remove key</button>
       <button type="button" id="closeSettings" class="ghost">Close</button>

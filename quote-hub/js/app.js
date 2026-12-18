@@ -256,20 +256,30 @@ settingsForm?.addEventListener('submit', (event) => {
   const status = $('#settingsStatus');
   try {
     const existing = loadProfile();
-    const apiKey = $('#apiKey').value.trim() || existing?.apiKey;
+    const typedKey = $('#apiKey').value.trim();
+    const apiKey = typedKey || existing?.apiKey;
     const profile = saveProfile({
       providerId: $('#providerSelect').value,
       baseUrl: $('#baseUrl').value,
       model: $('#modelName').value,
       apiKey,
     });
-    saveMode($('#modeLlm').checked ? 'llm' : 'scripted');
+    // A key typed into the field is a request to run on it: saving a key never leaves
+    // the page in Simulation with a model configured. The visitor can still pick
+    // Simulation on a later visit, which stores that choice explicitly.
+    saveMode($('#modeLlm').checked || Boolean(typedKey) ? 'llm' : 'scripted');
     refreshModeUi();
     status.textContent = `Saved for this browser only. Key: ${maskKey(profile.apiKey)}.`;
     setTimeout(() => $('#settingsDialog').close(), 600);
   } catch (err) {
     status.textContent = err.message;
   }
+});
+
+// Typing a key picks "Run on my key", so the key is not saved into a mode that would
+// never use it.
+$('#apiKey')?.addEventListener('input', () => {
+  if ($('#apiKey').value.trim() && !$('#modeLlm').checked) $('#modeLlm').checked = true;
 });
 
 $('#modeSim')?.addEventListener('change', () => { saveMode('scripted'); refreshModeUi(); });
@@ -297,7 +307,9 @@ $('#demoBtn')?.addEventListener('click', () => {
 });
 $('#send')?.addEventListener('click', () => send($('#request').value));
 $('#request')?.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) send($('#request').value);
+  if (event.key !== 'Enter' || event.shiftKey) return;
+  event.preventDefault();
+  send($('#request').value);
 });
 
 boot();
