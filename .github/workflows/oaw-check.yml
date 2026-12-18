@@ -1,0 +1,19 @@
+name: OAW Check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: agentic-web
+      - run: |
+          cd agentic-web
+          node conformance/check_site.mjs https://leovely.github.io/studio-calm/quote-hub/
